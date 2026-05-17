@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NepCosmos — Space News & Contact</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+  <style>
+    :root{--black:#000;--deep:#03030a;--card:rgba(255,255,255,0.03);--card-hover:rgba(255,255,255,0.06);--border:rgba(255,255,255,0.06);--border-lit:rgba(255,255,255,0.15);--blue:#4fc3f7;--blue-dim:rgba(79,195,247,0.1);--gold:#fbbf24;--red:#ef4444;--green:#22c55e;--text:#f0f0f0;--muted:#6b7280;--dimmer:#374151;--nav-h:68px;--ff-display:'Syne',sans-serif;--ff-body:'DM Sans',sans-serif;}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    html{scroll-behavior:smooth;overflow-x:hidden;}
+    body{background:var(--black);color:var(--text);font-family:var(--ff-body);font-weight:300;overflow-x:hidden;cursor:none;}
+    .cursor{position:fixed;width:8px;height:8px;background:var(--blue);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:screen;}
+    .cursor-ring{position:fixed;width:36px;height:36px;border:1px solid rgba(79,195,247,0.5);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:transform 0.15s ease;}
+    #starfield{position:fixed;inset:0;z-index:0;pointer-events:none;}
+    nav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:0 3rem;background:rgba(0,0,0,0.85);backdrop-filter:blur(24px);border-bottom:1px solid var(--border);}
+    .logo{font-family:var(--ff-display);font-size:1.25rem;font-weight:800;letter-spacing:0.08em;text-decoration:none;color:var(--text);}
+    .logo span{color:var(--blue);}
+    .nav-links{display:flex;gap:0.25rem;list-style:none;}
+    .nav-links a{font-family:var(--ff-display);font-size:0.7rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;text-decoration:none;color:var(--muted);padding:0.5rem 1rem;border-radius:4px;transition:color 0.3s;}
+    .nav-links a:hover,.nav-links a.active{color:var(--text);}
+    .nav-links a.active{color:var(--blue);}
+    .hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;padding:4px;}
+    .hamburger span{width:22px;height:1.5px;background:var(--text);display:block;}
+    .main{position:relative;z-index:1;padding-top:var(--nav-h);}
+    .reveal{opacity:0;transform:translateY(30px);transition:opacity 0.7s ease,transform 0.7s ease;}
+    .reveal.visible{opacity:1;transform:translateY(0);}
+
+    .page-hero{padding:7rem 3rem 4rem;max-width:1200px;margin:0 auto;border-bottom:1px solid var(--border);}
+    .section-label{font-family:var(--ff-display);font-size:0.6rem;font-weight:700;letter-spacing:0.3em;text-transform:uppercase;color:var(--blue);margin-bottom:1rem;display:flex;align-items:center;gap:0.75rem;}
+    .section-label::before{content:'';width:20px;height:1px;background:var(--blue);}
+    .page-title{font-family:var(--ff-display);font-size:clamp(2.5rem,6vw,5rem);font-weight:800;letter-spacing:-0.03em;line-height:1;margin-bottom:1rem;}
+    .page-title em{font-style:normal;color:var(--blue);}
+    .page-sub{font-size:0.95rem;color:var(--muted);line-height:1.7;max-width:520px;}
+
+    /* SEARCH */
+    .search-wrap{max-width:1200px;margin:0 auto;padding:2.5rem 3rem;display:flex;gap:1rem;align-items:center;border-bottom:1px solid var(--border);flex-wrap:wrap;}
+    .search-input{flex:1;min-width:200px;background:var(--card);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:var(--ff-body);font-size:0.9rem;padding:0.8rem 1.25rem;outline:none;transition:border-color 0.3s;}
+    .search-input::placeholder{color:var(--muted);}
+    .search-input:focus{border-color:var(--blue);}
+    .article-count{font-family:var(--ff-display);font-size:0.6rem;font-weight:700;letter-spacing:0.15em;color:var(--muted);}
+    .article-count span{color:var(--blue);}
+
+    /* NEWS GRID */
+    .news-section{max-width:1200px;margin:0 auto;padding:3rem;}
+    .news-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;}
+
+    .news-card{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;transition:all 0.35s ease;opacity:0;transform:translateY(20px);}
+    .news-card.visible{opacity:1;transform:translateY(0);}
+    .news-card:hover{background:var(--card-hover);border-color:var(--border-lit);transform:translateY(-4px);box-shadow:0 16px 48px rgba(0,0,0,0.4);}
+    .news-img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--deep);}
+    .news-img-placeholder{width:100%;aspect-ratio:16/9;background:linear-gradient(135deg,#0d0d2b,#07071a);display:flex;align-items:center;justify-content:center;font-size:2.5rem;}
+    .news-body{padding:1.5rem;}
+    .news-source{font-family:var(--ff-display);font-size:0.5rem;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:var(--blue);margin-bottom:0.6rem;}
+    .news-title{font-family:var(--ff-display);font-size:0.9rem;font-weight:700;line-height:1.4;margin-bottom:0.75rem;letter-spacing:-0.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+    .news-summary{font-size:0.82rem;color:var(--muted);line-height:1.7;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:1.25rem;}
+    .news-footer{display:flex;align-items:center;justify-content:space-between;}
+    .news-date{font-size:0.72rem;color:var(--dimmer);}
+    .news-link{font-family:var(--ff-display);font-size:0.55rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:var(--blue);text-decoration:none;transition:gap 0.3s;display:flex;align-items:center;gap:0.4rem;}
+    .news-link:hover{gap:0.7rem;}
+
+    .load-more-wrap{text-align:center;padding:2rem 0 4rem;}
+    .btn-load{font-family:var(--ff-display);font-size:0.65rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;padding:0.85rem 2.5rem;border-radius:6px;border:1px solid var(--border-lit);background:transparent;color:var(--text);cursor:pointer;transition:all 0.3s;}
+    .btn-load:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-dim);}
+
+    /* SKELETON */
+    .skel-card{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+    .skel-img{width:100%;aspect-ratio:16/9;background:linear-gradient(90deg,var(--card) 25%,rgba(255,255,255,0.05) 50%,var(--card) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;}
+    .skel-body{padding:1.5rem;}
+    .skel-line{height:10px;border-radius:4px;background:linear-gradient(90deg,var(--card) 25%,rgba(255,255,255,0.05) 50%,var(--card) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;margin-bottom:0.75rem;}
+    .skel-line.short{width:60%;}
+    .skel-line.med{width:80%;}
+    @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+    /* DIVIDER */
+    .section-divider{max-width:1200px;margin:0 auto;padding:0 3rem;display:flex;align-items:center;gap:2rem;}
+    .div-line{flex:1;height:1px;background:var(--border);}
+    .div-text{font-family:var(--ff-display);font-size:0.6rem;font-weight:700;letter-spacing:0.25em;text-transform:uppercase;color:var(--muted);}
+
+    /* CONTACT */
+    .contact-section{max-width:1200px;margin:0 auto;padding:5rem 3rem 8rem;display:grid;grid-template-columns:1fr 1.4fr;gap:5rem;align-items:start;}
+    .contact-left{}
+    .contact-title{font-family:var(--ff-display);font-size:clamp(2rem,4vw,3.5rem);font-weight:800;letter-spacing:-0.02em;line-height:1.1;margin-bottom:1.25rem;}
+    .contact-title em{font-style:normal;color:var(--blue);}
+    .contact-desc{font-size:0.9rem;color:var(--muted);line-height:1.8;margin-bottom:2.5rem;}
+    .contact-info-item{display:flex;align-items:flex-start;gap:1rem;margin-bottom:1.5rem;}
+    .ci-icon{width:40px;height:40px;border-radius:8px;background:var(--blue-dim);border:1px solid rgba(79,195,247,0.2);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+    .ci-label{font-family:var(--ff-display);font-size:0.55rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;color:var(--blue);margin-bottom:0.25rem;}
+    .ci-val{font-size:0.85rem;color:var(--muted);}
+
+    /* FORM */
+    .contact-form{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:2.5rem;}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;}
+    .form-group{margin-bottom:1.25rem;position:relative;}
+    .form-label{font-family:var(--ff-display);font-size:0.55rem;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:0.6rem;display:block;}
+    .form-control{width:100%;background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:var(--ff-body);font-size:0.875rem;padding:0.85rem 1rem;outline:none;transition:all 0.3s;}
+    .form-control::placeholder{color:var(--dimmer);}
+    .form-control:focus{border-color:var(--blue);background:rgba(79,195,247,0.03);}
+    .form-control.error{border-color:var(--red);background:rgba(239,68,68,0.04);}
+    .form-control.success{border-color:var(--green);}
+    select.form-control{cursor:pointer;color-scheme:dark;}
+    select.form-control option{background:#0a0a14;}
+    textarea.form-control{resize:vertical;min-height:120px;}
+    .char-count{position:absolute;bottom:0.75rem;right:0.75rem;font-family:var(--ff-display);font-size:0.5rem;color:var(--dimmer);}
+    .field-error{font-family:var(--ff-display);font-size:0.5rem;font-weight:700;letter-spacing:0.1em;color:var(--red);margin-top:0.4rem;display:none;}
+    .field-error.show{display:block;}
+    .checkbox-group{display:flex;align-items:center;gap:0.75rem;margin-bottom:1.5rem;}
+    .form-checkbox{width:18px;height:18px;accent-color:var(--blue);cursor:pointer;}
+    .checkbox-label{font-size:0.82rem;color:var(--muted);}
+    .submit-btn{width:100%;font-family:var(--ff-display);font-size:0.7rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;padding:1rem 2rem;border-radius:6px;border:none;background:var(--blue);color:#000;cursor:pointer;transition:all 0.3s;}
+    .submit-btn:hover{background:#fff;transform:translateY(-2px);}
+    .submit-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+
+    /* SUCCESS */
+    .success-banner{display:none;background:linear-gradient(135deg,rgba(34,197,94,0.08),rgba(79,195,247,0.05));border:1px solid rgba(34,197,94,0.25);border-radius:10px;padding:2rem;text-align:center;margin-top:1.5rem;}
+    .success-banner.show{display:block;animation:fadeInUp 0.5s ease;}
+    .success-icon{font-size:2.5rem;margin-bottom:0.75rem;}
+    .success-title{font-family:var(--ff-display);font-size:1rem;font-weight:800;color:var(--green);margin-bottom:0.5rem;}
+    .success-text{font-size:0.85rem;color:var(--muted);}
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+
+    footer{position:relative;z-index:1;border-top:1px solid var(--border);padding:3rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+    .footer-logo{font-family:var(--ff-display);font-size:1.1rem;font-weight:800;}
+    .footer-logo span{color:var(--blue);}
+    .footer-info{font-size:0.8rem;color:var(--muted);text-align:center;line-height:1.7;}
+    .footer-links{display:flex;gap:1.5rem;list-style:none;}
+    .footer-links a{font-family:var(--ff-display);font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;text-decoration:none;color:var(--muted);transition:color 0.3s;}
+    .footer-links a:hover{color:var(--blue);}
+
+    @media(max-width:1024px){.news-grid{grid-template-columns:repeat(2,1fr);}}
+    @media(max-width:768px){
+      nav{padding:0 1.5rem;}
+      .nav-links{display:none;position:absolute;top:var(--nav-h);left:0;right:0;background:rgba(0,0,0,0.97);flex-direction:column;padding:1.5rem;border-bottom:1px solid var(--border);}
+      .nav-links.open{display:flex;}
+      .hamburger{display:flex;}
+      .page-hero,.news-section,.search-wrap{padding-left:1.5rem;padding-right:1.5rem;}
+      .page-hero{padding-top:6rem;}
+      .news-grid{grid-template-columns:1fr;}
+      .contact-section{grid-template-columns:1fr;gap:3rem;padding:3rem 1.5rem 5rem;}
+      .form-row{grid-template-columns:1fr;}
+      .section-divider{padding:0 1.5rem;}
+      footer{flex-direction:column;text-align:center;}
+      .footer-links{justify-content:center;}
+    }
+  </style>
+</head>
+<body>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+<canvas id="starfield"></canvas>
+
+<nav>
+  <a href="index.html" class="logo">Nep<span>Cosmos</span></a>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="planets.html">Planets</a></li>
+    <li><a href="gallery.html">Gallery</a></li>
+    <li><a href="news.html" class="active">News</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+</nav>
+
+<main class="main">
+  <!-- PAGE HERO -->
+  <div class="page-hero reveal">
+    <div class="section-label">Live Feed</div>
+    <h1 class="page-title">Space<br><em>News</em></h1>
+    <p class="page-sub">The latest from humanity's greatest adventure — live headlines from across the cosmos, updated daily.</p>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="search-wrap reveal">
+    <input type="text" class="search-input" id="search-input" placeholder="Search space news..."/>
+    <div class="article-count">Showing <span id="article-count">—</span> articles</div>
+  </div>
+
+  <!-- NEWS GRID -->
+  <div class="news-section">
+    <div class="news-grid" id="news-grid"></div>
+    <div class="load-more-wrap">
+      <button class="btn-load" id="load-more">Load More Articles</button>
+    </div>
+  </div>
+
+  <!-- DIVIDER -->
+  <div class="section-divider reveal">
+    <div class="div-line"></div>
+    <div class="div-text">Get In Touch</div>
+    <div class="div-line"></div>
+  </div>
+
+  <!-- CONTACT -->
+  <div class="contact-section">
+    <div class="contact-left reveal">
+      <div class="section-label">Contact</div>
+      <h2 class="contact-title">Say<br><em>Hello.</em></h2>
+      <p class="contact-desc">Questions about NepCosmos? Feedback on the project? Want to collaborate? We'd love to hear from you — reach out anytime.</p>
+      <div class="contact-info-item">
+        <div class="ci-icon">🎓</div>
+        <div><div class="ci-label">Institution</div><div class="ci-val">Pokhara University · BCSIT Semester II</div></div>
+      </div>
+      <div class="contact-info-item">
+        <div class="ci-icon">📚</div>
+        <div><div class="ci-label">Course</div><div class="ci-val">Project I · PRJ 181</div></div>
+      </div>
+      <div class="contact-info-item">
+        <div class="ci-icon">🇳🇵</div>
+        <div><div class="ci-label">Location</div><div class="ci-val">Nepal</div></div>
+      </div>
+      <div class="contact-info-item">
+        <div class="ci-icon">🌌</div>
+        <div><div class="ci-label">Project</div><div class="ci-val">NepCosmos — Space Explorer Web App</div></div>
+      </div>
+    </div>
+
+    <div class="reveal">
+      <form class="contact-form" id="contact-form" novalidate>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="fname">Full Name *</label>
+            <input type="text" id="fname" class="form-control" placeholder="Your full name"/>
+            <div class="field-error" id="fname-err">Please enter your name (min 3 characters)</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="femail">Email *</label>
+            <input type="email" id="femail" class="form-control" placeholder="your@email.com"/>
+            <div class="field-error" id="femail-err">Please enter a valid email address</div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="fsubject">Subject *</label>
+            <input type="text" id="fsubject" class="form-control" placeholder="Message subject"/>
+            <div class="field-error" id="fsubject-err">Subject must be at least 5 characters</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="fcategory">Category *</label>
+            <select id="fcategory" class="form-control">
+              <option value="">Select a category</option>
+              <option value="feedback">Project Feedback</option>
+              <option value="bug">Bug Report</option>
+              <option value="collab">Collaboration</option>
+              <option value="general">General Inquiry</option>
+            </select>
+            <div class="field-error" id="fcategory-err">Please select a category</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="fdate">Preferred Contact Date</label>
+          <input type="date" id="fdate" class="form-control" style="color-scheme:dark"/>
+          <div class="field-error" id="fdate-err">Please select a valid future date</div>
+        </div>
+
+        <div class="form-group" style="position:relative">
+          <label class="form-label" for="fmessage">Message *</label>
+          <textarea id="fmessage" class="form-control" placeholder="Tell us what's on your mind..." rows="5"></textarea>
+          <span class="char-count" id="char-count">0 / 500</span>
+          <div class="field-error" id="fmessage-err">Message must be at least 20 characters</div>
+        </div>
+
+        <div class="checkbox-group">
+          <input type="checkbox" id="fnewsletter" class="form-checkbox"/>
+          <label class="checkbox-label" for="fnewsletter">Subscribe to NepCosmos space news updates</label>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submit-btn">Send Message →</button>
+
+        <div class="success-banner" id="success-banner">
+          <div class="success-icon">🚀</div>
+          <div class="success-title">Message Sent to the Stars!</div>
+          <div class="success-text">Thanks for reaching out. We'll get back to you faster than light (well, almost).</div>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="footer-logo">Nep<span>Cosmos</span></div>
+  <div class="footer-info">Pokhara University · BCSIT Semester II · PRJ 181<br>Powered by Spaceflight News API · © 2025 NepCosmos Team</div>
+  <ul class="footer-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="planets.html">Planets</a></li>
+    <li><a href="gallery.html">Gallery</a></li>
+  </ul>
+</footer>
+
+<script>
+// Cursor
+const cursor=document.getElementById('cursor'),cursorRing=document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursor.style.left=mx+'px';cursor.style.top=my+'px';});
+(function ac(){rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;cursorRing.style.left=rx+'px';cursorRing.style.top=ry+'px';requestAnimationFrame(ac);})();
+
+// Starfield
+(function(){const c=document.getElementById('starfield'),ctx=c.getContext('2d');let stars=[];function resize(){c.width=window.innerWidth;c.height=window.innerHeight;stars=Array.from({length:220},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.2+0.1,speed:Math.random()*0.004+0.001,phase:Math.random()*Math.PI*2}));}function draw(t){ctx.clearRect(0,0,c.width,c.height);stars.forEach(s=>{const a=0.15+0.85*Math.abs(Math.sin(t*s.speed+s.phase));ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle=`rgba(180,210,255,${a})`;ctx.fill();});requestAnimationFrame(draw);}window.addEventListener('resize',resize);resize();requestAnimationFrame(draw);})();
+
+// Hamburger
+document.getElementById('hamburger').addEventListener('click',()=>document.getElementById('nav-links').classList.toggle('open'));
+
+// Reveal
+const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target);}});},{threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+// ── NEWS ──
+let allArticles=[],offset=0,limit=9,searchTerm='';
+
+function showSkeletons(){
+  const grid=document.getElementById('news-grid');
+  grid.innerHTML=Array(9).fill(`<div class="skel-card"><div class="skel-img"></div><div class="skel-body"><div class="skel-line short"></div><div class="skel-line med"></div><div class="skel-line"></div><div class="skel-line short"></div></div></div>`).join('');
+}
+
+function getDemoArticles(){
+  return[
+    {title:"NASA's Artemis Program Eyes 2026 Moon Landing",summary:"NASA confirms the Artemis III mission timeline, bringing humans back to the lunar surface for the first time since Apollo 17.",news_site:"NASA News",published_at:"2024-11-15",url:"#",image_url:null},
+    {title:"James Webb Telescope Reveals Ancient Galaxy Clusters",summary:"New observations push our understanding of cosmic structure formation back to just 600 million years after the Big Bang.",news_site:"Space.com",published_at:"2024-11-14",url:"#",image_url:null},
+    {title:"SpaceX Starship Completes Full Orbital Test Flight",summary:"The world's most powerful rocket completed its fourth integrated flight test, splashing down successfully in the Indian Ocean.",news_site:"SpaceX",published_at:"2024-11-13",url:"#",image_url:null},
+    {title:"Mars Perseverance Rover Discovers Organic Molecules",summary:"Scientists confirm the presence of complex organic molecules in Jezero Crater, strengthening the case for ancient microbial life.",news_site:"JPL NASA",published_at:"2024-11-12",url:"#",image_url:null},
+    {title:"ESA's JUICE Mission Reaches Jupiter System",summary:"The Jupiter Icy Moons Explorer begins its tour of Ganymede, Callisto, and Europa to assess habitability.",news_site:"ESA",published_at:"2024-11-11",url:"#",image_url:null},
+    {title:"China's Chang'e 7 Mission to Explore Lunar South Pole",summary:"China announces its next lunar mission will target water ice deposits near the Moon's south pole in 2026.",news_site:"CNSA",published_at:"2024-11-10",url:"#",image_url:null},
+    {title:"New Earth-Sized Exoplanet Found in Habitable Zone",summary:"Astronomers using TESS data confirm TRAPPIST-1e has liquid water potential with an Earth-like atmospheric signature.",news_site:"Nature",published_at:"2024-11-09",url:"#",image_url:null},
+    {title:"NASA Voyager 1 Resumes Full Science Operations",summary:"After months of troubleshooting, Voyager 1 — now 24 billion kilometers away — is sending back clean data from all instruments.",news_site:"NASA JPL",published_at:"2024-11-08",url:"#",image_url:null},
+    {title:"Solar Maximum 2025: Aurora Season at Its Peak",summary:"The Sun enters its most active phase in two decades, triggering spectacular auroras visible as far south as the tropics.",news_site:"NOAA",published_at:"2024-11-07",url:"#",image_url:null},
+  ];
+}
+
+async function fetchNews(reset=false){
+  if(reset){offset=0;allArticles=[];}
+  try{
+    const res=await fetch(`https://api.spaceflightnewsapi.net/v4/articles/?limit=${limit}&offset=${offset}`);
+    const data=await res.json();
+    const articles=data.results||[];
+    if(!articles.length&&offset===0)throw new Error('No articles');
+    allArticles=[...allArticles,...articles];
+    offset+=limit;
+    return articles;
+  }catch{
+    if(offset===0){
+      allArticles=getDemoArticles();
+      offset=allArticles.length;
+      return allArticles;
+    }
+    return[];
+  }
+}
+
+function formatDate(str){
+  try{return new Date(str).toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'});}
+  catch{return str;}
+}
+
+function renderArticle(a,i){
+  const icons=['🛸','🌌','🔭','🚀','⭐','🪐','🌙','💫','🛰️'];
+  const imgHTML=a.image_url?`<img class="news-img" src="${a.image_url}" alt="${a.title}" loading="lazy" onerror="this.outerHTML='<div class=news-img-placeholder>'+icons[${i%9}]+'</div>'"/>` :`<div class="news-img-placeholder">${icons[i%9]}</div>`;
+  const card=document.createElement('div');
+  card.className='news-card';
+  card.dataset.title=(a.title||'').toLowerCase();
+  card.dataset.summary=(a.summary||'').toLowerCase();
+  card.innerHTML=`
+    ${imgHTML}
+    <div class="news-body">
+      <div class="news-source">${a.news_site||'Space News'}</div>
+      <div class="news-title">${a.title}</div>
+      <div class="news-summary">${a.summary||'No summary available.'}</div>
+      <div class="news-footer">
+        <span class="news-date">📅 ${formatDate(a.published_at)}</span>
+        <a href="${a.url||'#'}" target="_blank" class="news-link">Read more →</a>
+      </div>
+    </div>`;
+  return card;
+}
+
+function appendArticles(articles){
+  const grid=document.getElementById('news-grid');
+  articles.forEach((a,i)=>{
+    const card=renderArticle(a,i);
+    grid.appendChild(card);
+    setTimeout(()=>card.classList.add('visible'),i*80);
+    observer.observe(card);
+  });
+  updateCount();
+}
+
+function updateCount(){
+  const visible=document.querySelectorAll('#news-grid .news-card:not([style*="display: none"])').length;
+  document.getElementById('article-count').textContent=visible;
+}
+
+// Search
+$('#search-input').on('input',function(){
+  searchTerm=$(this).val().toLowerCase().trim();
+  $('#news-grid .news-card').each(function(){
+    const match=$(this).data('title').includes(searchTerm)||$(this).data('summary').includes(searchTerm);
+    $(this).toggle(match);
+  });
+  updateCount();
+});
+
+// Load more
+document.getElementById('load-more').addEventListener('click',async()=>{
+  const btn=document.getElementById('load-more');
+  btn.textContent='Loading...';btn.disabled=true;
+  const articles=await fetchNews();
+  if(articles.length){appendArticles(articles);}
+  else{btn.textContent='No More Articles';}
+  btn.textContent='Load More Articles';btn.disabled=false;
+});
+
+// Init news
+(async()=>{
+  showSkeletons();
+  const articles=await fetchNews(true);
+  document.getElementById('news-grid').innerHTML='';
+  appendArticles(articles);
+})();
+
+// ── FORM VALIDATION ──
+const today=new Date().toISOString().split('T')[0];
+document.getElementById('fdate').min=today;
+
+// Character counter
+document.getElementById('fmessage').addEventListener('input',function(){
+  const len=this.value.length;
+  document.getElementById('char-count').textContent=`${len} / 500`;
+  if(len>500){this.value=this.value.substring(0,500);}
+});
+
+function setFieldState(id,valid,errId){
+  const el=document.getElementById(id);
+  const err=document.getElementById(errId);
+  el.classList.toggle('error',!valid);
+  el.classList.toggle('success',valid);
+  err.classList.toggle('show',!valid);
+  return valid;
+}
+
+function validateForm(){
+  const name=document.getElementById('fname').value.trim();
+  const email=document.getElementById('femail').value.trim();
+  const subject=document.getElementById('fsubject').value.trim();
+  const category=document.getElementById('fcategory').value;
+  const date=document.getElementById('fdate').value;
+  const message=document.getElementById('fmessage').value.trim();
+
+  const emailRegex=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  let valid=true;
+
+  if(!setFieldState('fname',name.length>=3,'fname-err'))valid=false;
+  if(!setFieldState('femail',emailRegex.test(email),'femail-err'))valid=false;
+  if(!setFieldState('fsubject',subject.length>=5,'fsubject-err'))valid=false;
+  if(!setFieldState('fcategory',category!=='','fcategory-err'))valid=false;
+  if(date&&!setFieldState('fdate',date>=today,'fdate-err'))valid=false;
+  if(!setFieldState('fmessage',message.length>=20,'fmessage-err'))valid=false;
+
+  return valid;
+}
+
+// Live validation on blur
+['fname','femail','fsubject','fcategory','fmessage'].forEach(id=>{
+  document.getElementById(id).addEventListener('blur',()=>validateForm());
+});
+
+document.getElementById('contact-form').addEventListener('submit',function(e){
+  e.preventDefault();
+  if(!validateForm())return;
+  const btn=document.getElementById('submit-btn');
+  btn.textContent='Sending...';btn.disabled=true;
+  setTimeout(()=>{
+    document.getElementById('success-banner').classList.add('show');
+    this.reset();
+    document.getElementById('char-count').textContent='0 / 500';
+    ['fname','femail','fsubject','fcategory','fmessage','fdate'].forEach(id=>{
+      const el=document.getElementById(id);
+      el.classList.remove('success','error');
+    });
+    btn.textContent='Send Message →';btn.disabled=false;
+    document.getElementById('success-banner').scrollIntoView({behavior:'smooth',block:'nearest'});
+  },1200);
+});
+</script>
+</body>
+</html>

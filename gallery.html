@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NepCosmos — Space Gallery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+  <style>
+    :root{--black:#000;--deep:#03030a;--card:rgba(255,255,255,0.03);--card-hover:rgba(255,255,255,0.06);--border:rgba(255,255,255,0.06);--border-lit:rgba(255,255,255,0.15);--blue:#4fc3f7;--blue-dim:rgba(79,195,247,0.1);--gold:#fbbf24;--text:#f0f0f0;--muted:#6b7280;--dimmer:#374151;--nav-h:68px;--ff-display:'Syne',sans-serif;--ff-body:'DM Sans',sans-serif;}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    html{scroll-behavior:smooth;overflow-x:hidden;}
+    body{background:var(--black);color:var(--text);font-family:var(--ff-body);font-weight:300;overflow-x:hidden;cursor:none;}
+    .cursor{position:fixed;width:8px;height:8px;background:var(--blue);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:screen;}
+    .cursor-ring{position:fixed;width:36px;height:36px;border:1px solid rgba(79,195,247,0.5);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:transform 0.15s ease;}
+    #starfield{position:fixed;inset:0;z-index:0;pointer-events:none;}
+    nav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:0 3rem;background:rgba(0,0,0,0.85);backdrop-filter:blur(24px);border-bottom:1px solid var(--border);}
+    .logo{font-family:var(--ff-display);font-size:1.25rem;font-weight:800;letter-spacing:0.08em;text-decoration:none;color:var(--text);}
+    .logo span{color:var(--blue);}
+    .nav-links{display:flex;gap:0.25rem;list-style:none;}
+    .nav-links a{font-family:var(--ff-display);font-size:0.7rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;text-decoration:none;color:var(--muted);padding:0.5rem 1rem;border-radius:4px;transition:color 0.3s;}
+    .nav-links a:hover,.nav-links a.active{color:var(--text);}
+    .nav-links a.active{color:var(--blue);}
+    .hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;padding:4px;}
+    .hamburger span{width:22px;height:1.5px;background:var(--text);display:block;}
+    .main{position:relative;z-index:1;padding-top:var(--nav-h);}
+    .reveal{opacity:0;transform:translateY(30px);transition:opacity 0.7s ease,transform 0.7s ease;}
+    .reveal.visible{opacity:1;transform:translateY(0);}
+
+    .page-hero{padding:7rem 3rem 4rem;max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr auto;align-items:end;gap:2rem;border-bottom:1px solid var(--border);}
+    .section-label{font-family:var(--ff-display);font-size:0.6rem;font-weight:700;letter-spacing:0.3em;text-transform:uppercase;color:var(--blue);margin-bottom:1rem;display:flex;align-items:center;gap:0.75rem;}
+    .section-label::before{content:'';width:20px;height:1px;background:var(--blue);}
+    .page-title{font-family:var(--ff-display);font-size:clamp(2.5rem,6vw,5rem);font-weight:800;letter-spacing:-0.03em;line-height:1;margin-bottom:1rem;}
+    .page-title em{font-style:normal;color:var(--blue);}
+    .page-sub{font-size:0.95rem;color:var(--muted);line-height:1.7;max-width:480px;}
+
+    /* STATS */
+    .stats-row{display:flex;gap:0;border-bottom:1px solid var(--border);}
+    .stat-item{flex:1;padding:2rem 3rem;border-right:1px solid var(--border);text-align:center;}
+    .stat-item:last-child{border-right:none;}
+    .stat-num{font-family:var(--ff-display);font-size:2.2rem;font-weight:800;letter-spacing:-0.03em;color:var(--blue);margin-bottom:0.3rem;}
+    .stat-lbl{font-family:var(--ff-display);font-size:0.55rem;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);}
+
+    /* FILTERS */
+    .filter-wrap{max-width:1200px;margin:0 auto;padding:2rem 3rem;display:flex;gap:0.5rem;flex-wrap:wrap;border-bottom:1px solid var(--border);}
+    .filter-btn{font-family:var(--ff-display);font-size:0.6rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;padding:0.55rem 1.3rem;border-radius:50px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;transition:all 0.3s;}
+    .filter-btn:hover,.filter-btn.active{border-color:var(--blue);color:var(--blue);background:var(--blue-dim);}
+
+    /* GALLERY */
+    .gallery-section{max-width:1200px;margin:0 auto;padding:3rem;}
+    .gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);}
+    .gallery-item{position:relative;overflow:hidden;aspect-ratio:4/3;background:var(--deep);cursor:pointer;}
+    .gallery-item img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 0.6s ease;}
+    .gallery-item:hover img{transform:scale(1.08);}
+    .gallery-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.9) 0%,rgba(0,0,0,0.2) 50%,transparent 100%);opacity:0;transition:opacity 0.4s;display:flex;flex-direction:column;justify-content:flex-end;padding:1.5rem;}
+    .gallery-item:hover .gallery-overlay{opacity:1;}
+    .g-caption{font-family:var(--ff-display);font-size:0.65rem;font-weight:700;letter-spacing:0.1em;color:#fff;margin-bottom:0.3rem;}
+    .g-date{font-size:0.75rem;color:rgba(255,255,255,0.5);}
+    .g-actions{position:absolute;top:1rem;right:1rem;display:flex;gap:0.5rem;opacity:0;transition:opacity 0.3s;}
+    .gallery-item:hover .g-actions{opacity:1;}
+    .g-btn{width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,0.65);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.15);color:#fff;font-size:0.9rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;}
+    .g-btn:hover{background:var(--blue);border-color:var(--blue);}
+    .g-btn.faved{color:#ff6b6b;}
+    .cat-badge{position:absolute;top:1rem;left:1rem;font-family:var(--ff-display);font-size:0.45rem;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;padding:0.25rem 0.65rem;border-radius:50px;backdrop-filter:blur(8px);}
+    .badge-mars{background:rgba(193,68,14,0.75);color:#ff8c5a;border:1px solid rgba(193,68,14,0.5);}
+    .badge-earth{background:rgba(75,156,211,0.75);color:#7de8e8;border:1px solid rgba(75,156,211,0.5);}
+
+    /* DEMO placeholder */
+    .demo-placeholder{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.5rem;}
+    .demo-placeholder .icon{font-size:2.5rem;}
+    .demo-placeholder .lbl{font-family:var(--ff-display);font-size:0.5rem;letter-spacing:0.18em;color:rgba(255,255,255,0.4);}
+
+    /* SKELETON */
+    .skeleton{background:linear-gradient(90deg,var(--card) 25%,rgba(255,255,255,0.05) 50%,var(--card) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;aspect-ratio:4/3;}
+    @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+    /* LIGHTBOX */
+    .lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.96);z-index:2000;align-items:center;justify-content:center;padding:2rem;flex-direction:column;}
+    .lightbox.open{display:flex;}
+    .lb-img-wrap{max-width:900px;width:100%;max-height:72vh;display:flex;align-items:center;justify-content:center;}
+    .lb-img-wrap img{max-width:100%;max-height:72vh;object-fit:contain;border-radius:6px;display:block;}
+    .lb-info{max-width:900px;width:100%;padding:1.25rem 0 0;display:flex;justify-content:space-between;align-items:center;}
+    .lb-meta{}.lb-title-text{font-family:var(--ff-display);font-size:0.8rem;font-weight:700;letter-spacing:0.1em;margin-bottom:0.3rem;}
+    .lb-sub-text{font-size:0.8rem;color:var(--muted);}
+    .lb-close{position:fixed;top:1.5rem;right:1.5rem;width:44px;height:44px;border-radius:50%;background:var(--card);border:1px solid var(--border-lit);color:var(--text);font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;z-index:2001;}
+    .lb-close:hover{background:var(--card-hover);}
+    .lb-nav{position:fixed;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;background:var(--card);border:1px solid var(--border-lit);color:var(--text);font-size:1.4rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;z-index:2001;}
+    .lb-nav:hover{border-color:var(--blue);color:var(--blue);}
+    .lb-prev{left:1.5rem;}.lb-next{right:1.5rem;}
+
+    /* EMPTY STATE */
+    .empty-state{grid-column:1/-1;text-align:center;padding:5rem 2rem;color:var(--muted);}
+    .empty-state .icon{font-size:3rem;margin-bottom:1rem;display:block;}
+    .empty-state p{font-family:var(--ff-display);font-size:0.7rem;letter-spacing:0.15em;}
+
+    footer{position:relative;z-index:1;border-top:1px solid var(--border);padding:3rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+    .footer-logo{font-family:var(--ff-display);font-size:1.1rem;font-weight:800;}
+    .footer-logo span{color:var(--blue);}
+    .footer-info{font-size:0.8rem;color:var(--muted);text-align:center;line-height:1.7;}
+    .footer-links{display:flex;gap:1.5rem;list-style:none;}
+    .footer-links a{font-family:var(--ff-display);font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;text-decoration:none;color:var(--muted);transition:color 0.3s;}
+    .footer-links a:hover{color:var(--blue);}
+
+    @media(max-width:900px){.gallery-grid{grid-template-columns:repeat(2,1fr);}}
+    @media(max-width:768px){
+      nav{padding:0 1.5rem;}
+      .nav-links{display:none;position:absolute;top:var(--nav-h);left:0;right:0;background:rgba(0,0,0,0.97);flex-direction:column;padding:1.5rem;border-bottom:1px solid var(--border);}
+      .nav-links.open{display:flex;}
+      .hamburger{display:flex;}
+      .page-hero{grid-template-columns:1fr;padding:6rem 1.5rem 3rem;}
+      .gallery-section{padding:2rem 1.5rem;}
+      .filter-wrap{padding:1.5rem;}
+      .stats-row{flex-wrap:wrap;}
+      .stat-item{min-width:50%;}
+      .lb-nav{display:none;}
+      footer{flex-direction:column;text-align:center;}
+      .footer-links{justify-content:center;}
+    }
+    @media(max-width:480px){.gallery-grid{grid-template-columns:1fr 1fr;}}
+  </style>
+</head>
+<body>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+<canvas id="starfield"></canvas>
+
+<nav>
+  <a href="index.html" class="logo">Nep<span>Cosmos</span></a>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="planets.html">Planets</a></li>
+    <li><a href="gallery.html" class="active">Gallery</a></li>
+    <li><a href="news.html">News</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+</nav>
+
+<main class="main">
+  <div class="page-hero reveal">
+    <div>
+      <div class="section-label">NASA Live Images</div>
+      <h1 class="page-title">Space<br><em>Gallery</em></h1>
+      <p class="page-sub">Real photographs from Mars, Earth, and beyond — straight from NASA's cameras to your screen.</p>
+    </div>
+    <div style="text-align:right">
+      <div style="font-family:var(--ff-display);font-size:0.6rem;font-weight:700;letter-spacing:0.2em;color:var(--muted);">LIVE FROM</div>
+      <div style="font-family:var(--ff-display);font-size:1.8rem;font-weight:800;color:var(--blue);">NASA</div>
+    </div>
+  </div>
+
+  <div class="stats-row reveal">
+    <div class="stat-item"><div class="stat-num" id="mars-count">—</div><div class="stat-lbl">Mars Photos</div></div>
+    <div class="stat-item"><div class="stat-num" id="earth-count">—</div><div class="stat-lbl">Earth Images</div></div>
+    <div class="stat-item"><div class="stat-num" id="fav-count">0</div><div class="stat-lbl">Favorites</div></div>
+  </div>
+
+  <div class="filter-wrap reveal">
+    <button class="filter-btn active" data-filter="all">🌌 All</button>
+    <button class="filter-btn" data-filter="mars">🔴 Mars Rover</button>
+    <button class="filter-btn" data-filter="earth">🌍 Earth (EPIC)</button>
+    <button class="filter-btn" data-filter="favs">❤️ Favorites</button>
+  </div>
+
+  <div class="gallery-section">
+    <div class="gallery-grid" id="gallery-grid"></div>
+  </div>
+</main>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox">
+  <button class="lb-close" onclick="closeLB()">✕</button>
+  <button class="lb-nav lb-prev" onclick="navLB(-1)">‹</button>
+  <button class="lb-nav lb-next" onclick="navLB(1)">›</button>
+  <div class="lb-img-wrap"><img id="lb-img" src="" alt=""/></div>
+  <div class="lb-info">
+    <div class="lb-meta">
+      <div class="lb-title-text" id="lb-title"></div>
+      <div class="lb-sub-text" id="lb-sub"></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-logo">Nep<span>Cosmos</span></div>
+  <div class="footer-info">Pokhara University · BCSIT Semester II · PRJ 181<br>Images © NASA · © 2025 NepCosmos Team</div>
+  <ul class="footer-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="planets.html">Planets</a></li>
+    <li><a href="news.html">News</a></li>
+  </ul>
+</footer>
+
+<script>
+// Cursor
+const cursor=document.getElementById('cursor'),cursorRing=document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursor.style.left=mx+'px';cursor.style.top=my+'px';});
+(function ac(){rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;cursorRing.style.left=rx+'px';cursorRing.style.top=ry+'px';requestAnimationFrame(ac);})();
+
+// Starfield
+(function(){const c=document.getElementById('starfield'),ctx=c.getContext('2d');let stars=[];function resize(){c.width=window.innerWidth;c.height=window.innerHeight;stars=Array.from({length:220},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*1.2+0.1,speed:Math.random()*0.004+0.001,phase:Math.random()*Math.PI*2}));}function draw(t){ctx.clearRect(0,0,c.width,c.height);stars.forEach(s=>{const a=0.15+0.85*Math.abs(Math.sin(t*s.speed+s.phase));ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle=`rgba(180,210,255,${a})`;ctx.fill();});requestAnimationFrame(draw);}window.addEventListener('resize',resize);resize();requestAnimationFrame(draw);})();
+
+// Hamburger
+document.getElementById('hamburger').addEventListener('click',()=>document.getElementById('nav-links').classList.toggle('open'));
+
+// Reveal
+const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target);}});},{threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+const NASA_KEY='DEMO_KEY';
+let allImages=[],lbImages=[],lbIndex=0;
+let favorites=JSON.parse(localStorage.getItem('nc_favs')||'[]');
+
+function showSkeletons(n=12){
+  $('#gallery-grid').html(Array(n).fill('<div class="skeleton"></div>').join(''));
+}
+
+const marsPlaceholders=[
+  {label:'Rock Formation',color:'#7a2a0a'},
+  {label:'Dust Devil Trail',color:'#8b3a0f'},
+  {label:'Crater Rim',color:'#6b2008'},
+  {label:'Sandy Plain',color:'#a04020'},
+  {label:'Boulder Field',color:'#7a3010'},
+  {label:'Martian Horizon',color:'#8a3515'},
+  {label:'Iron Oxide Dunes',color:'#c1440e'},
+  {label:'Canyon Wall',color:'#6a2508'},
+  {label:'Dried Lakebed',color:'#9a3818'},
+  {label:'Rocky Outcrop',color:'#7c2c0c'},
+  {label:'Sunset on Mars',color:'#b03808'},
+  {label:'Pebble Terrain',color:'#8e3410'},
+];
+
+const earthPlaceholders=[
+  {label:'Pacific Ocean',color:'#0d4f8c'},
+  {label:'North America',color:'#0a3d6b'},
+  {label:'Sahara Desert',color:'#1a5f9a'},
+  {label:'European Coast',color:'#0f4575'},
+  {label:'Indian Ocean',color:'#0b4880'},
+  {label:'Antarctic Ice',color:'#1a6fa8'},
+];
+
+async function fetchMars(){
+  try{
+    const res=await fetch(`https://api.nasa.gov/mars-photos/api/v1/rovers/curiosity/photos?sol=3000&api_key=${NASA_KEY}&page=1`);
+    const data=await res.json();
+    if(!data.photos||!data.photos.length)throw new Error('No photos');
+    return data.photos.slice(0,12).map(p=>({id:'m_'+p.id,src:p.img_src,caption:p.camera.full_name,date:p.earth_date,category:'mars'}));
+  }catch{
+    return marsPlaceholders.map((p,i)=>({id:'m_demo_'+i,src:null,caption:p.label,date:`2024-0${Math.floor(i/4)+1}-${String((i%10)+1).padStart(2,'0')}`,category:'mars',demoColor:p.color,demoLabel:p.label}));
+  }
+}
+
+async function fetchEarth(){
+  try{
+    const res=await fetch(`https://api.nasa.gov/EPIC/api/natural/images?api_key=${NASA_KEY}`);
+    const data=await res.json();
+    if(!data||!data.length)throw new Error('No images');
+    return data.slice(0,6).map(img=>{
+      const d=img.date.split(' ')[0].split('-');
+      const url=`https://epic.gsfc.nasa.gov/archive/natural/${d[0]}/${d[1]}/${d[2]}/png/${img.image}.png`;
+      return{id:'e_'+img.identifier,src:url,caption:'DSCOVR EPIC Camera',date:img.date.split(' ')[0],category:'earth'};
+    });
+  }catch{
+    return earthPlaceholders.map((p,i)=>({id:'e_demo_'+i,src:null,caption:p.label,date:`2024-0${i+1}-01`,category:'earth',demoColor:p.color,demoLabel:p.label}));
+  }
+}
+
+function renderGallery(images){
+  const grid=$('#gallery-grid');
+  grid.empty();
+  if(!images.length){
+    grid.html('<div class="empty-state"><span class="icon">🪐</span><p>No images found</p></div>');
+    return;
+  }
+  images.forEach((img,i)=>{
+    const isFav=favorites.includes(img.id);
+    const badgeClass=img.category==='mars'?'badge-mars':'badge-earth';
+    const badgeText=img.category==='mars'?'🔴 MARS':'🌍 EARTH';
+    let mediaHTML;
+    if(img.src){
+      mediaHTML=`<img src="${img.src}" alt="${img.caption}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+        <div class="demo-placeholder" style="display:none;background:radial-gradient(circle at 40% 40%,${img.category==='mars'?'#c1440e33':'#4b9cd333'},transparent);"><span class="icon">${img.category==='mars'?'🪐':'🌍'}</span></div>`;
+    }else{
+      mediaHTML=`<div class="demo-placeholder" style="background:radial-gradient(circle at 40% 40%,${img.demoColor}55,${img.demoColor}11,transparent);"><span class="icon" style="font-size:2.5rem">${img.category==='mars'?'🪐':'🌍'}</span><span class="lbl">${img.demoLabel}</span></div>`;
+    }
+    const $el=$(`
+      <div class="gallery-item" data-category="${img.category}" data-index="${i}">
+        ${mediaHTML}
+        <span class="cat-badge ${badgeClass}">${badgeText}</span>
+        <div class="gallery-overlay">
+          <div class="g-caption">${img.caption}</div>
+          <div class="g-date">📅 ${img.date}</div>
+        </div>
+        <div class="g-actions">
+          <button class="g-btn fav-btn ${isFav?'faved':''}" title="Favorite">${isFav?'❤️':'🤍'}</button>
+          <button class="g-btn expand-btn" title="Expand">⤢</button>
+        </div>
+      </div>`);
+    $el.find('.fav-btn').on('click',function(e){e.stopPropagation();toggleFav(img.id,this);});
+    $el.find('.expand-btn').on('click',function(e){e.stopPropagation();openLB(i,images);});
+    $el.on('click',()=>openLB(i,images));
+    setTimeout(()=>grid.append($el),i*40);
+  });
+}
+
+function toggleFav(id,btn){
+  const idx=favorites.indexOf(id);
+  if(idx===-1){favorites.push(id);$(btn).addClass('faved').html('❤️');}
+  else{favorites.splice(idx,1);$(btn).removeClass('faved').html('🤍');}
+  localStorage.setItem('nc_favs',JSON.stringify(favorites));
+  $('#fav-count').text(favorites.length);
+}
+
+function openLB(i,images){lbImages=images;lbIndex=i;updateLB();$('#lightbox').addClass('open');$('body').css('overflow','hidden');}
+function updateLB(){
+  const img=lbImages[lbIndex];
+  if(img.src){$('#lb-img').attr('src',img.src).show();}
+  else{$('#lb-img').hide();}
+  $('#lb-title').text(img.caption);
+  $('#lb-sub').text(`📅 ${img.date} · ${img.category==='mars'?'🔴 Mars Rover':'🌍 EPIC Earth'}`);
+}
+function closeLB(){$('#lightbox').removeClass('open');$('body').css('overflow','');}
+function navLB(dir){lbIndex=(lbIndex+dir+lbImages.length)%lbImages.length;updateLB();}
+$(document).on('keydown',e=>{if(!$('#lightbox').hasClass('open'))return;if(e.key==='Escape')closeLB();if(e.key==='ArrowLeft')navLB(-1);if(e.key==='ArrowRight')navLB(1);});
+
+// Filter tabs
+$('.filter-btn').on('click',function(){
+  $('.filter-btn').removeClass('active');$(this).addClass('active');
+  const f=$(this).data('filter');
+  if(f==='favs')renderGallery(allImages.filter(i=>favorites.includes(i.id)));
+  else if(f==='all')renderGallery(allImages);
+  else renderGallery(allImages.filter(i=>i.category===f));
+});
+
+async function init(){
+  showSkeletons(18);
+  const[mars,earth]=await Promise.all([fetchMars(),fetchEarth()]);
+  allImages=[...mars,...earth];
+  $('#mars-count').text(mars.length);
+  $('#earth-count').text(earth.length);
+  $('#fav-count').text(favorites.length);
+  renderGallery(allImages);
+}
+
+init();
+</script>
+</body>
+</html>

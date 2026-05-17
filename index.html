@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NepCosmos — Space Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --black: #000000;
+      --deep: #03030a;
+      --card: rgba(255,255,255,0.03);
+      --card-hover: rgba(255,255,255,0.06);
+      --border: rgba(255,255,255,0.06);
+      --border-lit: rgba(255,255,255,0.15);
+      --blue: #4fc3f7;
+      --blue-dim: rgba(79,195,247,0.12);
+      --gold: #fbbf24;
+      --text: #f0f0f0;
+      --muted: #6b7280;
+      --dimmer: #374151;
+      --nav-h: 68px;
+      --ff-display: 'Syne', sans-serif;
+      --ff-body: 'DM Sans', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; overflow-x: hidden; }
+
+    body {
+      background: var(--black);
+      color: var(--text);
+      font-family: var(--ff-body);
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── CUSTOM CURSOR ── */
+    .cursor {
+      position: fixed;
+      width: 8px; height: 8px;
+      background: var(--blue);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%,-50%);
+      transition: transform 0.1s, width 0.3s, height 0.3s, opacity 0.3s;
+      mix-blend-mode: screen;
+    }
+
+    .cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border: 1px solid rgba(79,195,247,0.5);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%,-50%);
+      transition: transform 0.15s ease, width 0.3s, height 0.3s;
+    }
+
+    /* ── STARFIELD ── */
+    #starfield {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--nav-h);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 3rem;
+      transition: background 0.5s, border-bottom 0.5s;
+    }
+
+    nav.scrolled {
+      background: rgba(0,0,0,0.85);
+      backdrop-filter: blur(24px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-family: var(--ff-display);
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .logo span { color: var(--blue); }
+
+    .nav-links {
+      display: flex;
+      gap: 0.25rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: var(--ff-display);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--muted);
+      padding: 0.5rem 1rem;
+      border-radius: 4px;
+      transition: color 0.3s;
+    }
+
+    .nav-links a:hover, .nav-links a.active { color: var(--text); }
+
+    .nav-cta {
+      font-family: var(--ff-display);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--black);
+      background: var(--blue);
+      padding: 0.6rem 1.4rem;
+      border-radius: 4px;
+      transition: all 0.3s;
+    }
+
+    .nav-cta:hover { background: #fff; }
+
+    /* ── HERO ── */
+    #hero {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    /* 3D Canvas fills hero */
+    #three-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      pointer-events: none;
+      mix-blend-mode: normal;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-family: var(--ff-display);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: revealUp 0.8s 0.3s ease forwards;
+    }
+
+    .hero-eyebrow::before, .hero-eyebrow::after {
+      content: '';
+      width: 30px; height: 1px;
+      background: var(--blue);
+      opacity: 0.5;
+    }
+
+    .hero-title {
+      font-family: var(--ff-display);
+      font-size: clamp(4rem, 12vw, 9rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 0.95;
+      color: #fff;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      transform: translateY(30px);
+      animation: revealUp 0.9s 0.5s ease forwards;
+    }
+
+    .hero-title em {
+      font-style: normal;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(255,255,255,0.3);
+    }
+
+    .hero-sub {
+      font-size: 1rem;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      margin-bottom: 2.5rem;
+      opacity: 0;
+      animation: revealUp 0.9s 0.7s ease forwards;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      opacity: 0;
+      animation: revealUp 0.9s 0.9s ease forwards;
+      pointer-events: all;
+    }
+
+    .btn-primary {
+      font-family: var(--ff-display);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--black);
+      background: var(--blue);
+      padding: 0.85rem 2rem;
+      border-radius: 4px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-primary:hover { background: #fff; transform: translateY(-2px); }
+
+    .btn-ghost {
+      font-family: var(--ff-display);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--text);
+      background: transparent;
+      padding: 0.85rem 2rem;
+      border-radius: 4px;
+      border: 1px solid var(--border-lit);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-ghost:hover { border-color: var(--blue); color: var(--blue); transform: translateY(-2px); }
+
+    /* Scroll indicator */
+    .scroll-indicator {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      opacity: 0;
+      animation: revealUp 1s 1.2s ease forwards;
+    }
+
+    .scroll-indicator span {
+      font-family: var(--ff-display);
+      font-size: 0.55rem;
+      letter-spacing: 0.3em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .scroll-line {
+      width: 1px;
+      height: 50px;
+      background: linear-gradient(to bottom, var(--blue), transparent);
+      animation: scrollPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes scrollPulse {
+      0%,100% { opacity: 0.3; transform: scaleY(1); }
+      50% { opacity: 1; transform: scaleY(1.2); }
+    }
+
+    /* ── SECTIONS ── */
+    section {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── MARQUEE ── */
+    .marquee-section {
+      padding: 1.5rem 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: rgba(255,255,255,0.01);
+      overflow: hidden;
+    }
+
+    .marquee-track {
+      display: flex;
+      gap: 4rem;
+      animation: marquee 20s linear infinite;
+      white-space: nowrap;
+    }
+
+    .marquee-item {
+      font-family: var(--ff-display);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--dimmer);
+      flex-shrink: 0;
+    }
+
+    .marquee-item span { color: var(--blue); margin-right: 4rem; }
+
+    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    /* ── ABOUT / FEATURE SECTION ── */
+    .features-section {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 10rem 3rem;
+    }
+
+    .section-label {
+      font-family: var(--ff-display);
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .section-label::after {
+      content: '';
+      flex: 1;
+      max-width: 60px;
+      height: 1px;
+      background: var(--blue);
+      opacity: 0.4;
+    }
+
+    .section-title {
+      font-family: var(--ff-display);
+      font-size: clamp(2rem, 5vw, 4rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.5rem;
+    }
+
+    .section-title em {
+      font-style: normal;
+      color: var(--blue);
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-top: 5rem;
+    }
+
+    .feature-card {
+      padding: 3rem 2.5rem;
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      transition: background 0.4s;
+      opacity: 0;
+      transform: translateY(30px);
+    }
+
+    .feature-card:last-child { border-right: none; }
+    .feature-card:hover { background: var(--card-hover); }
+    .feature-card.visible { opacity: 1; transform: translateY(0); transition: opacity 0.6s ease, transform 0.6s ease, background 0.4s; }
+
+    .feature-icon {
+      font-size: 2rem;
+      margin-bottom: 1.5rem;
+      display: block;
+    }
+
+    .feature-title {
+      font-family: var(--ff-display);
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.01em;
+    }
+
+    .feature-desc {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .feature-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 1.5rem;
+      font-family: var(--ff-display);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--blue);
+      text-decoration: none;
+      transition: gap 0.3s;
+    }
+
+    .feature-link:hover { gap: 0.85rem; }
+
+    /* ── APOD SECTION ── */
+    .apod-section {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 3rem 10rem;
+    }
+
+    .apod-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 3rem;
+      flex-wrap: wrap;
+      gap: 2rem;
+    }
+
+    .apod-controls {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .date-input {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: var(--ff-display);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 0.7rem 1.2rem;
+      outline: none;
+      transition: border-color 0.3s;
+      color-scheme: dark;
+    }
+
+    .date-input:focus { border-color: var(--blue); }
+
+    .btn-sm {
+      font-family: var(--ff-display);
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.7rem 1.4rem;
+      border-radius: 6px;
+      border: 1px solid var(--border-lit);
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-sm:hover, .btn-sm.active { border-color: var(--blue); color: var(--blue); background: var(--blue-dim); }
+    .btn-sm.filled { background: var(--blue); color: var(--black); border-color: var(--blue); }
+    .btn-sm.filled:hover { background: #fff; border-color: #fff; }
+
+    #apod-container { min-height: 400px; }
+
+    .apod-card {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .apod-card.loaded { opacity: 1; transform: translateY(0); }
+
+    .apod-img-wrap {
+      overflow: hidden;
+      min-height: 460px;
+      position: relative;
+      background: var(--deep);
+    }
+
+    .apod-img-wrap img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.8s ease;
+    }
+
+    .apod-card:hover .apod-img-wrap img { transform: scale(1.04); }
+
+    .apod-body {
+      padding: 3rem;
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .apod-meta {
+      font-family: var(--ff-display);
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: var(--blue);
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+
+    .apod-title {
+      font-family: var(--ff-display);
+      font-size: 1.5rem;
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+      margin-bottom: 1.25rem;
+    }
+
+    .apod-text {
+      font-size: 0.875rem;
+      color: var(--muted);
+      line-height: 1.85;
+    }
+
+    .apod-copyright {
+      margin-top: 1.5rem;
+      font-size: 0.75rem;
+      color: var(--dimmer);
+      font-style: italic;
+      border-top: 1px solid var(--border);
+      padding-top: 1rem;
+    }
+
+    /* ── STATS STRIP ── */
+    .stats-strip {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 4rem 3rem;
+      display: flex;
+      justify-content: center;
+      gap: 8rem;
+    }
+
+    .stat { text-align: center; }
+
+    .stat-num {
+      font-family: var(--ff-display);
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #fff;
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-num span { color: var(--blue); }
+
+    .stat-label {
+      font-family: var(--ff-display);
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid var(--border);
+      padding: 3rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .footer-logo {
+      font-family: var(--ff-display);
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .footer-logo span { color: var(--blue); }
+
+    .footer-info {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 1.5rem;
+      list-style: none;
+    }
+
+    .footer-links a {
+      font-family: var(--ff-display);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--muted);
+      transition: color 0.3s;
+    }
+
+    .footer-links a:hover { color: var(--blue); }
+
+    /* ── SPINNER ── */
+    .spinner-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 460px;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .spinner {
+      width: 40px; height: 40px;
+      border: 2px solid var(--border);
+      border-top-color: var(--blue);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    .spinner-label {
+      font-family: var(--ff-display);
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ── DEMO PLACEHOLDER ── */
+    .apod-demo-visual {
+      width: 100%; height: 100%;
+      min-height: 460px;
+      background: radial-gradient(ellipse at 30% 40%, #0d2b4e 0%, #070718 60%, #000 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 6rem;
+    }
+
+    /* ── ANIMS ── */
+    @keyframes revealUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── REVEAL ON SCROLL ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── HAMBURGER ── */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 4px;
+    }
+
+    .hamburger span {
+      width: 22px; height: 1.5px;
+      background: var(--text);
+      display: block;
+      transition: all 0.3s;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      .features-grid { grid-template-columns: 1fr; }
+      .feature-card { border-right: none; border-bottom: 1px solid var(--border); }
+      .apod-card { grid-template-columns: 1fr; }
+      .apod-img-wrap { min-height: 280px; }
+      .stats-strip { gap: 3rem; flex-wrap: wrap; }
+    }
+
+    @media (max-width: 768px) {
+      nav { padding: 0 1.5rem; }
+      .nav-links { display: none; position: absolute; top: var(--nav-h); left: 0; right: 0; background: rgba(0,0,0,0.97); flex-direction: column; padding: 1.5rem; border-bottom: 1px solid var(--border); gap: 0.25rem; }
+      .nav-links.open { display: flex; }
+      .nav-cta { display: none; }
+      .hamburger { display: flex; }
+      .features-section, .apod-section { padding-left: 1.5rem; padding-right: 1.5rem; }
+      .hero-title { font-size: clamp(3rem, 14vw, 5rem); }
+      footer { flex-direction: column; text-align: center; }
+      .footer-links { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Custom cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<!-- Starfield -->
+<canvas id="starfield"></canvas>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <a href="index.html" class="logo">Nep<span>Cosmos</span></a>
+  <ul class="nav-links" id="nav-links">
+    <li><a href="index.html" class="active">Home</a></li>
+    <li><a href="planets.html">Planets</a></li>
+    <li><a href="gallery.html">Gallery</a></li>
+    <li><a href="news.html">News</a></li>
+  </ul>
+  <a href="planets.html" class="nav-cta">Explore →</a>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="three-canvas"></canvas>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">🇳🇵 &nbsp; From Nepal to the Universe</div>
+    <h1 class="hero-title">Nep<em>Cosmos</em></h1>
+    <p class="hero-sub">Real NASA data. Real space photography. Real wonder.</p>
+    <div class="hero-actions">
+      <a href="planets.html" class="btn-primary">Explore Planets</a>
+      <a href="gallery.html" class="btn-ghost">View Gallery</a>
+    </div>
+  </div>
+
+  <div class="scroll-indicator">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track" id="marquee">
+    <span class="marquee-item">Mercury<span>✦</span></span>
+    <span class="marquee-item">Venus<span>✦</span></span>
+    <span class="marquee-item">Earth<span>✦</span></span>
+    <span class="marquee-item">Mars<span>✦</span></span>
+    <span class="marquee-item">Jupiter<span>✦</span></span>
+    <span class="marquee-item">Saturn<span>✦</span></span>
+    <span class="marquee-item">Uranus<span>✦</span></span>
+    <span class="marquee-item">Neptune<span>✦</span></span>
+    <span class="marquee-item">Mercury<span>✦</span></span>
+    <span class="marquee-item">Venus<span>✦</span></span>
+    <span class="marquee-item">Earth<span>✦</span></span>
+    <span class="marquee-item">Mars<span>✦</span></span>
+    <span class="marquee-item">Jupiter<span>✦</span></span>
+    <span class="marquee-item">Saturn<span>✦</span></span>
+    <span class="marquee-item">Uranus<span>✦</span></span>
+    <span class="marquee-item">Neptune<span>✦</span></span>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="features-section">
+  <div class="section-label">What's Inside</div>
+  <h2 class="section-title">The universe,<br><em>at your fingertips.</em></h2>
+
+  <div class="features-grid">
+    <div class="feature-card">
+      <span class="feature-icon">🪐</span>
+      <div class="feature-title">Planet Explorer</div>
+      <p class="feature-desc">Interactive 3D-inspired cards for all 8 planets. Real orbital data, temperatures, moon counts, and mind-bending facts — loaded from JSON.</p>
+      <a href="planets.html" class="feature-link">Explore Planets →</a>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">📡</span>
+      <div class="feature-title">Space Gallery</div>
+      <p class="feature-desc">Real photographs from NASA's Mars Rovers and EPIC Earth camera. Browse, filter, save favorites — all live from NASA's API.</p>
+      <a href="gallery.html" class="feature-link">View Gallery →</a>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🛸</span>
+      <div class="feature-title">Space News</div>
+      <p class="feature-desc">Live space headlines from across the cosmos. Search, filter, and stay current with the latest from humanity's greatest adventure.</p>
+      <a href="news.html" class="feature-link">Read News →</a>
+    </div>
+  </div>
+</section>
+
+<!-- STATS STRIP -->
+<div class="stats-strip reveal">
+  <div class="stat">
+    <div class="stat-num">8<span>+</span></div>
+    <div class="stat-label">Planets Explored</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">4<span>+</span></div>
+    <div class="stat-label">Live APIs</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">∞</div>
+    <div class="stat-label">NASA Images</div>
+  </div>
+</div>
+
+<!-- APOD SECTION -->
+<section class="apod-section" style="padding-top:8rem;">
+  <div class="apod-header reveal">
+    <div>
+      <div class="section-label">NASA Live</div>
+      <h2 class="section-title" style="font-size:clamp(1.8rem,4vw,3rem)">Astronomy Picture<br><em>of the Day</em></h2>
+    </div>
+    <div class="apod-controls">
+      <input type="date" id="apod-date" class="date-input"/>
+      <button class="btn-sm filled" onclick="fetchAPOD()">Fetch</button>
+      <button class="btn-sm" onclick="fetchToday()">Today</button>
+    </div>
+  </div>
+  <div id="apod-container"></div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Nep<span>Cosmos</span></div>
+  <div class="footer-info">
+    Pokhara University · BCSIT Semester II · PRJ 181<br>
+    Powered by NASA Open APIs · © 2025 NepCosmos Team
+  </div>
+  <ul class="footer-links">
+    <li><a href="planets.html">Planets</a></li>
+    <li><a href="gallery.html">Gallery</a></li>
+    <li><a href="news.html">News</a></li>
+  </ul>
+</footer>
+
+<!-- THREE.JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ── CUSTOM CURSOR ──────────────────────────────────────
+const cursor = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top = my + 'px';
+});
+
+function animateCursor() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  cursorRing.style.left = rx + 'px';
+  cursorRing.style.top = ry + 'px';
+  requestAnimationFrame(animateCursor);
+}
+animateCursor();
+
+// ── STARFIELD ──────────────────────────────────────────
+(function() {
+  const canvas = document.getElementById('starfield');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    stars = Array.from({length: 250}, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.2 + 0.1,
+      a: Math.random(),
+      speed: Math.random() * 0.004 + 0.001,
+      phase: Math.random() * Math.PI * 2
+    }));
+  }
+
+  function draw(t) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    stars.forEach(s => {
+      const alpha = 0.2 + 0.8 * Math.abs(Math.sin(t * s.speed + s.phase));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(180,210,255,${alpha})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+  requestAnimationFrame(draw);
+})();
+
+// ── THREE.JS — LOAD GLB SOLAR SYSTEM ──────────────────
+(function() {
+  const canvas = document.getElementById('three-canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(canvas.offsetWidth, canvas.offsetHeight);
+  renderer.outputEncoding = THREE.sRGBEncoding;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(45, canvas.offsetWidth / canvas.offsetHeight, 0.1, 1000);
+  camera.position.set(0, 2, 14);
+
+  // Lighting
+  const ambient = new THREE.AmbientLight(0xffffff, 0.6);
+  scene.add(ambient);
+  const sun = new THREE.PointLight(0xfff5c0, 2, 100);
+  sun.position.set(0, 0, 0);
+  scene.add(sun);
+  const dirLight = new THREE.DirectionalLight(0x8ec5fc, 0.4);
+  dirLight.position.set(5, 10, 5);
+  scene.add(dirLight);
+
+  let model = null;
+  let scrollY = 0;
+  let targetRotY = 0;
+
+  // Load GLB using fetch + ArrayBuffer (no GLTFLoader available in r128 CDN easily, so we use a workaround)
+  // We'll use a dynamic import approach with a data URL loader
+  async function loadGLB() {
+    try {
+      // Load GLTFLoader from CDN
+      const script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js';
+      document.head.appendChild(script);
+
+      await new Promise((resolve, reject) => {
+        script.onload = resolve;
+        script.onerror = reject;
+      });
+
+      const loader = new THREE.GLTFLoader();
+      loader.load(
+        'solar_system_animation.glb',
+        (gltf) => {
+          model = gltf.scene;
+
+          // Center and scale
+          const box = new THREE.Box3().setFromObject(model);
+          const center = box.getCenter(new THREE.Vector3());
+          const size = box.getSize(new THREE.Vector3());
+          const maxDim = Math.max(size.x, size.y, size.z);
+          const scale = 8 / maxDim;
+
+          model.position.sub(center);
+          model.scale.setScalar(scale);
+
+          scene.add(model);
+
+          // Play animations if any
+          if (gltf.animations && gltf.animations.length > 0) {
+            const mixer = new THREE.AnimationMixer(model);
+            gltf.animations.forEach(clip => mixer.clipAction(clip).play());
+            window._solarMixer = mixer;
+          }
+        },
+        (progress) => {
+          if (progress.total > 0) {
+            console.log('Loading: ' + Math.round(progress.loaded / progress.total * 100) + '%');
+          }
+        },
+        (error) => {
+          console.warn('GLB load failed, using fallback:', error);
+          createFallbackSystem();
+        }
+      );
+    } catch (e) {
+      console.warn('GLTFLoader failed, using fallback:', e);
+      createFallbackSystem();
+    }
+  }
+
+  // Fallback: CSS-like procedural solar system if GLB fails
+  function createFallbackSystem() {
+    const sunGeo = new THREE.SphereGeometry(1, 32, 32);
+    const sunMat = new THREE.MeshStandardMaterial({
+      emissive: new THREE.Color(0xffcc00),
+      emissiveIntensity: 2,
+      color: 0xffaa00
+    });
+    const sunMesh = new THREE.Mesh(sunGeo, sunMat);
+    scene.add(sunMesh);
+
+    const planets = [
+      { r: 0.15, dist: 2.0, speed: 2.0, color: 0xb5b5b5 },
+      { r: 0.28, dist: 2.8, speed: 1.4, color: 0xe8cda0 },
+      { r: 0.30, dist: 3.8, speed: 1.0, color: 0x4b9cd3 },
+      { r: 0.20, dist: 4.8, speed: 0.7, color: 0xc1440e },
+      { r: 0.55, dist: 6.5, speed: 0.4, color: 0xc88b3a },
+      { r: 0.48, dist: 8.2, speed: 0.25, color: 0xe4d191 },
+    ];
+
+    window._fallbackPlanets = [];
+    planets.forEach(p => {
+      const orbitGeo = new THREE.RingGeometry(p.dist - 0.01, p.dist + 0.01, 64);
+      const orbitMat = new THREE.MeshBasicMaterial({ color: 0x333355, side: THREE.DoubleSide, transparent: true, opacity: 0.3 });
+      scene.add(new THREE.Mesh(orbitGeo, orbitMat));
+
+      const geo = new THREE.SphereGeometry(p.r, 24, 24);
+      const mat = new THREE.MeshStandardMaterial({ color: p.color, roughness: 0.7, metalness: 0.1 });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(p.dist, 0, 0);
+      scene.add(mesh);
+      window._fallbackPlanets.push({ mesh, dist: p.dist, speed: p.speed, angle: Math.random() * Math.PI * 2 });
+    });
+  }
+
+  // Scroll parallax
+  window.addEventListener('scroll', () => {
+    scrollY = window.scrollY;
+    const heroH = document.getElementById('hero').offsetHeight;
+    const t = Math.min(scrollY / heroH, 1);
+    camera.position.y = 2 - t * 4;
+    camera.position.z = 14 + t * 6;
+    if (model) {
+      model.position.y = -t * 3;
+    }
+  });
+
+  // Mouse parallax on hero
+  document.getElementById('hero').addEventListener('mousemove', e => {
+    const x = (e.clientX / window.innerWidth - 0.5) * 2;
+    const y = (e.clientY / window.innerHeight - 0.5) * 2;
+    targetRotY = x * 0.3;
+    camera.position.x += (x * 0.5 - camera.position.x) * 0.05;
+  });
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const delta = clock.getDelta();
+    const elapsed = clock.getElapsedTime();
+
+    if (window._solarMixer) window._solarMixer.update(delta);
+
+    if (model) {
+      model.rotation.y += (targetRotY - model.rotation.y) * 0.05;
+      model.rotation.y += 0.001;
+    }
+
+    if (window._fallbackPlanets) {
+      window._fallbackPlanets.forEach(p => {
+        p.angle += p.speed * delta * 0.5;
+        p.mesh.position.x = Math.cos(p.angle) * p.dist;
+        p.mesh.position.z = Math.sin(p.angle) * p.dist;
+      });
+    }
+
+    renderer.render(scene, camera);
+  }
+
+  window.addEventListener('resize', () => {
+    const w = canvas.offsetWidth, h = canvas.offsetHeight;
+    renderer.setSize(w, h);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  });
+
+  loadGLB();
+  animate();
+})();
+
+// ── NAVBAR SCROLL ──────────────────────────────────────
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// ── HAMBURGER ──────────────────────────────────────────
+document.getElementById('hamburger').addEventListener('click', () => {
+  document.getElementById('nav-links').classList.toggle('open');
+});
+
+// ── SCROLL REVEAL ──────────────────────────────────────
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      setTimeout(() => {
+        entry.target.classList.add('visible');
+      }, i * 120);
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal, .feature-card').forEach(el => observer.observe(el));
+
+// ── APOD ───────────────────────────────────────────────
+const NASA_KEY = 'DEMO_KEY';
+
+function getTodayDate() {
+  return new Date().toISOString().split('T')[0];
+}
+
+async function fetchAPOD(date) {
+  const d = date || document.getElementById('apod-date').value || getTodayDate();
+  document.getElementById('apod-container').innerHTML = `
+    <div class="spinner-wrap">
+      <div class="spinner"></div>
+      <div class="spinner-label">Fetching from NASA...</div>
+    </div>`;
+
+  try {
+    const res = await fetch(`https://api.nasa.gov/planetary/apod?api_key=${NASA_KEY}&date=${d}`);
+    if (!res.ok) throw new Error('API error');
+    const data = await res.json();
+    renderAPOD(data);
+  } catch(e) {
+    renderAPODDemo();
+  }
+}
+
+function renderAPOD(data) {
+  const isVideo = data.media_type === 'video';
+  const mediaHTML = isVideo
+    ? `<div class="apod-img-wrap" style="padding:0"><iframe src="${data.url}" style="width:100%;height:100%;min-height:460px;border:none" allowfullscreen></iframe></div>`
+    : `<div class="apod-img-wrap"><img src="${data.url}" alt="${data.title}" loading="lazy"/></div>`;
+
+  const explanation = data.explanation.length > 420
+    ? data.explanation.substring(0, 420) + '...'
+    : data.explanation;
+
+  document.getElementById('apod-container').innerHTML = `
+    <div class="apod-card">
+      ${mediaHTML}
+      <div class="apod-body">
+        <div class="apod-meta">📅 ${data.date}</div>
+        <h3 class="apod-title">${data.title}</h3>
+        <p class="apod-text">${explanation}</p>
+        ${data.copyright ? `<div class="apod-copyright">© ${data.copyright}</div>` : ''}
+      </div>
+    </div>`;
+  setTimeout(() => document.querySelector('.apod-card')?.classList.add('loaded'), 50);
+}
+
+function renderAPODDemo() {
+  document.getElementById('apod-container').innerHTML = `
+    <div class="apod-card">
+      <div class="apod-img-wrap">
+        <div class="apod-demo-visual">🌌</div>
+      </div>
+      <div class="apod-body">
+        <div class="apod-meta">📅 ${getTodayDate()}</div>
+        <h3 class="apod-title">The Pillars of Creation</h3>
+        <p class="apod-text">This is a demo fallback. The NASA DEMO_KEY has rate limits. Visit api.nasa.gov to get your free personal API key — it takes 5 minutes and unlocks 1,000 requests/day. Replace DEMO_KEY in the code with your key to see real NASA astronomy images every day.</p>
+        <div class="apod-copyright">Demo content — replace NASA_KEY with your free key from api.nasa.gov</div>
+      </div>
+    </div>`;
+  setTimeout(() => document.querySelector('.apod-card')?.classList.add('loaded'), 50);
+}
+
+function fetchToday() {
+  const today = getTodayDate();
+  document.getElementById('apod-date').value = today;
+  fetchAPOD(today);
+}
+
+// Init date input
+const dateInput = document.getElementById('apod-date');
+dateInput.max = getTodayDate();
+dateInput.min = '1995-06-16';
+dateInput.value = getTodayDate();
+
+fetchAPOD();
+</script>
+</body>
+</html>

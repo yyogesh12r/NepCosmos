@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NepCosmos — Wireframe Plan</title>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Special+Elite&display=swap" rel="stylesheet"/>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      background: #f5f0e8;
+      font-family: 'Caveat', cursive;
+      color: #2a2a2a;
+      min-height: 100vh;
+      background-image: 
+        linear-gradient(rgba(0,0,0,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,0,0,0.03) 1px, transparent 1px);
+      background-size: 30px 30px;
+    }
+
+    /* ── COVER PAGE ── */
+    .cover {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem;
+      text-align: center;
+      border-bottom: 3px dashed #aaa;
+      position: relative;
+    }
+
+    .cover-badge {
+      font-family: 'Special Elite', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #888;
+      border: 2px solid #ccc;
+      padding: 0.4rem 1.2rem;
+      border-radius: 50px;
+      margin-bottom: 2rem;
+      display: inline-block;
+    }
+
+    .cover-title {
+      font-family: 'Special Elite', monospace;
+      font-size: clamp(3rem, 8vw, 6rem);
+      letter-spacing: 0.05em;
+      color: #1a1a2e;
+      margin-bottom: 0.5rem;
+      position: relative;
+      display: inline-block;
+    }
+
+    .cover-title::after {
+      content: '';
+      position: absolute;
+      bottom: -6px; left: 0; right: 0;
+      height: 4px;
+      background: repeating-linear-gradient(90deg, #1a1a2e 0px, #1a1a2e 8px, transparent 8px, transparent 14px);
+    }
+
+    .cover-sub {
+      font-size: 1.4rem;
+      color: #555;
+      margin: 1.5rem 0 2.5rem;
+    }
+
+    .cover-meta {
+      font-size: 1.1rem;
+      color: #777;
+      line-height: 2;
+    }
+
+    .cover-arrow {
+      position: absolute;
+      bottom: 2rem;
+      font-size: 1.1rem;
+      color: #aaa;
+      animation: bounce 2s ease-in-out infinite;
+    }
+
+    @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(8px)} }
+
+    .page-count-box {
+      margin-top: 2rem;
+      display: inline-flex;
+      gap: 0.75rem;
+      border: 2px solid #ccc;
+      border-radius: 10px;
+      padding: 1rem 2rem;
+      background: rgba(255,255,255,0.5);
+    }
+
+    .pc-item {
+      text-align: center;
+      padding: 0 1rem;
+      border-right: 1px dashed #ccc;
+    }
+
+    .pc-item:last-child { border-right: none; }
+
+    .pc-num {
+      font-family: 'Special Elite', monospace;
+      font-size: 2rem;
+      color: #1a1a2e;
+      display: block;
+    }
+
+    .pc-label { font-size: 0.85rem; color: #888; }
+
+    /* ── SECTION HEADER ── */
+    .section-header {
+      padding: 4rem 3rem 2rem;
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .page-num {
+      font-family: 'Special Elite', monospace;
+      font-size: 4rem;
+      color: #ddd;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .page-info {}
+
+    .page-file {
+      font-family: 'Special Elite', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      color: #aaa;
+      margin-bottom: 0.3rem;
+    }
+
+    .page-name {
+      font-family: 'Special Elite', monospace;
+      font-size: 2rem;
+      color: #1a1a2e;
+    }
+
+    .page-desc {
+      font-size: 1rem;
+      color: #777;
+      margin-top: 0.3rem;
+      font-style: italic;
+    }
+
+    /* ── WIREFRAME CONTAINER ── */
+    .wf-wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 3rem 5rem;
+    }
+
+    /* ── WIREFRAME BOX ── */
+    .wf-page {
+      border: 2.5px solid #2a2a2a;
+      border-radius: 8px;
+      background: #fff;
+      overflow: hidden;
+      box-shadow: 4px 4px 0 #2a2a2a;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Navbar wireframe */
+    .wf-nav {
+      background: #1a1a2e;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.5rem;
+      border-bottom: 2px solid #2a2a2a;
+    }
+
+    .wf-logo-box {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 4px;
+      width: 100px; height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wf-logo-text {
+      font-family: 'Special Elite', monospace;
+      font-size: 0.7rem;
+      color: #fff;
+      letter-spacing: 0.1em;
+    }
+
+    .wf-nav-links {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .wf-nav-link {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 3px;
+      padding: 3px 12px;
+      font-family: 'Special Elite', monospace;
+      font-size: 0.6rem;
+      color: rgba(255,255,255,0.7);
+      letter-spacing: 0.1em;
+    }
+
+    .wf-nav-link.active-link {
+      background: rgba(79,195,247,0.3);
+      border-color: rgba(79,195,247,0.5);
+      color: #fff;
+    }
+
+    /* Sections */
+    .wf-section {
+      padding: 1.5rem;
+      border-bottom: 1.5px dashed #ddd;
+      position: relative;
+    }
+
+    .wf-section:last-child { border-bottom: none; }
+
+    .wf-section-label {
+      position: absolute;
+      top: -11px; left: 1rem;
+      background: #fff;
+      padding: 0 0.5rem;
+      font-size: 0.75rem;
+      color: #888;
+      font-family: 'Special Elite', monospace;
+      letter-spacing: 0.1em;
+      border: 1px solid #ddd;
+      border-radius: 3px;
+    }
+
+    /* Placeholder boxes */
+    .wf-box {
+      background: #f5f5f5;
+      border: 1.5px solid #ccc;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .wf-box.dark {
+      background: #1a1a2e;
+      border-color: #1a1a2e;
+    }
+
+    .wf-box.blue {
+      background: #e8f6ff;
+      border-color: #90caf9;
+    }
+
+    .wf-box.dashed {
+      border-style: dashed;
+      border-color: #bbb;
+    }
+
+    .wf-label {
+      font-size: 0.8rem;
+      color: #999;
+      font-family: 'Special Elite', monospace;
+      letter-spacing: 0.05em;
+      text-align: center;
+      padding: 0.25rem;
+    }
+
+    .wf-label.dark { color: rgba(255,255,255,0.5); }
+    .wf-label.blue { color: #5b9bd5; }
+
+    /* Image placeholder X */
+    .wf-img {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .wf-img::before, .wf-img::after {
+      content: '';
+      position: absolute;
+      background: #ccc;
+      width: 100%; height: 1.5px;
+      top: 50%; left: 0;
+      transform-origin: center;
+    }
+
+    .wf-img::before { transform: translateY(-50%) rotate(0deg); width: 100%; }
+
+    /* Grid helpers */
+    .wf-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .wf-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.75rem; }
+    .wf-grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 0.75rem; }
+    .wf-flex { display: flex; gap: 0.75rem; align-items: center; }
+    .wf-flex-end { display: flex; gap: 0.75rem; align-items: flex-end; }
+
+    /* Text lines */
+    .wf-line { height: 10px; background: #e8e8e8; border-radius: 50px; margin-bottom: 0.5rem; }
+    .wf-line.short { width: 40%; }
+    .wf-line.med { width: 65%; }
+    .wf-line.full { width: 100%; }
+    .wf-line.tiny { height: 7px; background: #efefef; }
+    .wf-line.accent { background: #b3e5fc; }
+
+    /* Buttons */
+    .wf-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      height: 30px;
+      padding: 0 1rem;
+      font-family: 'Special Elite', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.1em;
+    }
+
+    .wf-btn.filled { background: #1a1a2e; color: #fff; border: 1.5px solid #1a1a2e; }
+    .wf-btn.outline { background: transparent; color: #555; border: 1.5px solid #bbb; }
+    .wf-btn.blue-btn { background: #4fc3f7; color: #000; border: 1.5px solid #4fc3f7; }
+
+    /* Form elements */
+    .wf-input {
+      background: #f9f9f9;
+      border: 1.5px solid #ccc;
+      border-radius: 4px;
+      height: 34px;
+      padding: 0 0.75rem;
+      display: flex;
+      align-items: center;
+    }
+
+    .wf-input-label {
+      font-size: 0.65rem;
+      color: #bbb;
+      font-family: 'Special Elite', monospace;
+    }
+
+    .wf-textarea {
+      background: #f9f9f9;
+      border: 1.5px solid #ccc;
+      border-radius: 4px;
+      height: 70px;
+    }
+
+    .wf-select {
+      background: #f9f9f9;
+      border: 1.5px solid #ccc;
+      border-radius: 4px;
+      height: 34px;
+      padding: 0 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Planet ball */
+    .wf-planet {
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Annotation arrows */
+    .annotation {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .ann-arrow {
+      font-size: 1.1rem;
+      color: #e74c3c;
+    }
+
+    .ann-text {
+      font-size: 0.9rem;
+      color: #e74c3c;
+      font-style: italic;
+    }
+
+    /* Elements legend */
+    .elements-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+      padding: 1.25rem;
+      background: rgba(255,255,255,0.6);
+      border: 1.5px dashed #ccc;
+      border-radius: 8px;
+    }
+
+    .leg-item {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.85rem;
+      color: #555;
+    }
+
+    .leg-dot {
+      width: 10px; height: 10px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    /* Tech tags */
+    .tech-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1.25rem;
+    }
+
+    .tag {
+      font-family: 'Special Elite', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      padding: 0.3rem 0.8rem;
+      border-radius: 4px;
+      border: 1.5px solid;
+    }
+
+    .tag.html { background: #fff3e0; border-color: #ffb74d; color: #e65100; }
+    .tag.css { background: #e3f2fd; border-color: #64b5f6; color: #1565c0; }
+    .tag.js { background: #fffde7; border-color: #ffd54f; color: #f57f17; }
+    .tag.api { background: #f3e5f5; border-color: #ce93d8; color: #6a1b9a; }
+    .tag.jquery { background: #e8f5e9; border-color: #81c784; color: #2e7d32; }
+    .tag.json { background: #fce4ec; border-color: #f48fb1; color: #880e4f; }
+
+    /* Divider */
+    .page-divider {
+      border: none;
+      border-top: 3px dashed #ccc;
+      margin: 2rem 0;
+    }
+
+    /* Footer wireframe */
+    .wf-footer {
+      background: #1a1a2e;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.5rem;
+    }
+
+    /* Scrollbar */
+    .wf-scrollbar {
+      width: 6px;
+      background: #f0f0f0;
+      border-left: 1.5px solid #ddd;
+      position: absolute;
+      right: 0; top: 0; bottom: 0;
+    }
+
+    .wf-scrollbar-thumb {
+      width: 100%;
+      height: 20%;
+      background: #ccc;
+      border-radius: 3px;
+      margin-top: 10%;
+    }
+
+    /* 3D canvas placeholder */
+    .wf-canvas {
+      background: #0a0a1e;
+      border: 1.5px dashed #333;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .wf-canvas::before {
+      content: '[ 3D Solar System — Three.js Canvas ]';
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Special Elite', monospace;
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.2);
+      letter-spacing: 0.1em;
+    }
+
+    .wf-stars {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle, rgba(255,255,255,0.6) 1px, transparent 1px);
+      background-size: 20px 20px;
+      opacity: 0.15;
+    }
+
+    /* Summary table */
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1.5rem;
+      font-size: 0.95rem;
+    }
+
+    .summary-table th {
+      font-family: 'Special Elite', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #888;
+      text-align: left;
+      padding: 0.75rem 1rem;
+      border-bottom: 2px solid #ddd;
+    }
+
+    .summary-table td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px dashed #eee;
+      color: #444;
+      vertical-align: top;
+    }
+
+    .summary-table tr:last-child td { border-bottom: none; }
+
+    .summary-table tr:hover td { background: rgba(79,195,247,0.05); }
+
+    /* Handwritten note */
+    .handnote {
+      font-size: 1rem;
+      color: #e74c3c;
+      font-style: italic;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-top: 0.75rem;
+    }
+
+    /* Nav tabs for pages */
+    .page-tabs {
+      display: flex;
+      gap: 0;
+      border-bottom: 2px solid #2a2a2a;
+      max-width: 1100px;
+      margin: 0 auto 0;
+      padding: 0 3rem;
+    }
+
+    .page-tab {
+      font-family: 'Special Elite', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      padding: 0.6rem 1.5rem;
+      border: 2px solid #2a2a2a;
+      border-bottom: none;
+      background: #f0ebe0;
+      color: #888;
+      cursor: pointer;
+      margin-right: -2px;
+      transition: all 0.2s;
+      border-radius: 6px 6px 0 0;
+    }
+
+    .page-tab.active {
+      background: #fff;
+      color: #1a1a2e;
+      z-index: 1;
+    }
+
+    .page-tab:hover { background: #fff; color: #1a1a2e; }
+
+    .page-content { display: none; }
+    .page-content.active { display: block; }
+
+    @media(max-width:768px) {
+      .wf-grid-4 { grid-template-columns: repeat(2,1fr); }
+      .wf-grid-3 { grid-template-columns: 1fr 1fr; }
+      .page-tabs { flex-wrap: wrap; }
+      .wf-wrap, .section-header { padding-left: 1rem; padding-right: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════
+     COVER
+══════════════════════════════════════════════════ -->
+<div class="cover">
+  <div class="cover-badge">Project I · PRJ 181 · BCSIT Semester II</div>
+  <h1 class="cover-title">NepCosmos</h1>
+  <p class="cover-sub">Interactive Space Explorer Web Application</p>
+  <p class="cover-meta">
+    Pokhara University<br>
+    Group Members: Yogesh Bardewa · Sainim Rai · Arpan Shrestha<br>
+    Supervisor: Saurab Adhikari
+  </p>
+
+  <div class="page-count-box">
+    <div class="pc-item"><span class="pc-num">4</span><span class="pc-label">Pages</span></div>
+    <div class="pc-item"><span class="pc-num">4</span><span class="pc-label">APIs</span></div>
+    <div class="pc-item"><span class="pc-num">3</span><span class="pc-label">Members</span></div>
+    <div class="pc-item"><span class="pc-num">0</span><span class="pc-label">Database</span></div>
+  </div>
+
+  <p style="margin-top:2rem;font-size:1rem;color:#aaa;font-style:italic;">↓ Scroll to see each page wireframe ↓</p>
+  <div class="cover-arrow">↓ ↓ ↓</div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════
+     PAGE TABS
+══════════════════════════════════════════════════ -->
+<div style="background:#f5f0e8;padding-top:3rem;">
+  <div class="page-tabs">
+    <div class="page-tab active" onclick="showPage('p1',this)">Page 1 — Home</div>
+    <div class="page-tab" onclick="showPage('p2',this)">Page 2 — Planets</div>
+    <div class="page-tab" onclick="showPage('p3',this)">Page 3 — Gallery</div>
+    <div class="page-tab" onclick="showPage('p4',this)">Page 4 — News &amp; Contact</div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════
+     PAGE 1 — HOME
+══════════════════════════════════════════════════ -->
+<div class="page-content active" id="p1">
+  <div class="section-header">
+    <div class="page-num">01</div>
+    <div class="page-info">
+      <div class="page-file">index.html</div>
+      <div class="page-name">Home / APOD</div>
+      <div class="page-desc">Entry point — animated 3D solar system + NASA live image</div>
+    </div>
+  </div>
+
+  <div class="wf-wrap">
+    <div class="wf-page">
+      <!-- NAV -->
+      <div class="wf-nav">
+        <div class="wf-logo-box"><span class="wf-logo-text">NepCosmos</span></div>
+        <div class="wf-nav-links">
+          <div class="wf-nav-link active-link">Home</div>
+          <div class="wf-nav-link">Planets</div>
+          <div class="wf-nav-link">Gallery</div>
+          <div class="wf-nav-link">News</div>
+        </div>
+      </div>
+
+      <!-- HERO / 3D CANVAS -->
+      <div class="wf-section" style="padding-top:2rem;">
+        <div class="wf-section-label">HERO SECTION</div>
+        <div class="wf-canvas" style="height:320px;border-radius:6px;">
+          <div class="wf-stars"></div>
+          <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.75rem;z-index:2;">
+            <div style="font-family:'Special Elite',monospace;font-size:0.6rem;letter-spacing:0.3em;color:rgba(79,195,247,0.7)">🇳🇵 FROM NEPAL TO THE UNIVERSE</div>
+            <!-- Fake solar system -->
+            <div style="position:relative;width:200px;height:200px;">
+              <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;background:radial-gradient(circle,#fff8a0,#ffd700,#ff8c00);box-shadow:0 0 20px #ffd70066;z-index:10;"></div>
+              <div style="position:absolute;top:50%;left:50%;width:60px;height:60px;border-radius:50%;border:1px solid rgba(255,255,255,0.1);transform:translate(-50%,-50%);">
+                <div style="position:absolute;top:0;left:50%;width:6px;height:6px;border-radius:50%;background:#b5b5b5;transform:translate(-50%,-50%);"></div>
+              </div>
+              <div style="position:absolute;top:50%;left:50%;width:90px;height:90px;border-radius:50%;border:1px solid rgba(255,255,255,0.08);transform:translate(-50%,-50%);">
+                <div style="position:absolute;top:0;left:50%;width:8px;height:8px;border-radius:50%;background:#e8cda0;transform:translate(-50%,-50%);"></div>
+              </div>
+              <div style="position:absolute;top:50%;left:50%;width:120px;height:120px;border-radius:50%;border:1px solid rgba(255,255,255,0.08);transform:translate(-50%,-50%);">
+                <div style="position:absolute;top:0;left:50%;width:9px;height:9px;border-radius:50%;background:#4b9cd3;transform:translate(-50%,-50%);"></div>
+              </div>
+              <div style="position:absolute;top:50%;left:50%;width:155px;height:155px;border-radius:50%;border:1px solid rgba(255,255,255,0.06);transform:translate(-50%,-50%);">
+                <div style="position:absolute;top:0;left:50%;width:7px;height:7px;border-radius:50%;background:#c1440e;transform:translate(-50%,-50%);"></div>
+              </div>
+            </div>
+            <div style="font-family:'Special Elite',monospace;font-size:2rem;color:rgba(255,255,255,0.15);letter-spacing:0.1em">NepCosmos</div>
+            <div style="display:flex;gap:0.75rem;margin-top:0.5rem;">
+              <div class="wf-btn blue-btn">Explore Planets</div>
+              <div class="wf-btn outline" style="color:rgba(255,255,255,0.5);border-color:rgba(255,255,255,0.2)">View Gallery</div>
+            </div>
+          </div>
+        </div>
+        <div class="annotation"><span class="ann-arrow">↑</span><span class="ann-text">Three.js GLB solar system — scroll makes it zoom out, mouse moves it</span></div>
+      </div>
+
+      <!-- APOD SECTION -->
+      <div class="wf-section" style="padding-top:2rem;">
+        <div class="wf-section-label">APOD SECTION — NASA API</div>
+        <div style="margin-bottom:1rem;">
+          <div class="wf-line short accent" style="height:8px;margin-bottom:0.4rem;"></div>
+          <div class="wf-line" style="width:50%;height:16px;background:#e8e8e8;margin-bottom:0.75rem;"></div>
+          <div class="wf-flex">
+            <div class="wf-input" style="width:180px;"><span class="wf-input-label">Select Date</span></div>
+            <div class="wf-btn blue-btn">🔭 Fetch</div>
+            <div class="wf-btn outline">Today</div>
+          </div>
+        </div>
+
+        <div class="wf-grid-2">
+          <div class="wf-box wf-img" style="height:220px;background:#0a0a20;border:1.5px dashed #333;border-radius:6px;position:relative;overflow:hidden;">
+            <div style="position:absolute;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,0.4) 1px,transparent 1px);background-size:15px 15px;opacity:0.1;"></div>
+            <span class="wf-label dark">[ NASA Space Image ]</span>
+          </div>
+          <div style="padding:1rem;">
+            <div class="wf-line accent short" style="height:7px;margin-bottom:0.75rem;"></div>
+            <div class="wf-line" style="height:18px;width:80%;background:#e0e0e0;margin-bottom:0.75rem;border-radius:4px;"></div>
+            <div class="wf-line tiny full"></div>
+            <div class="wf-line tiny full"></div>
+            <div class="wf-line tiny med"></div>
+            <div class="wf-line tiny full" style="margin-top:0.5rem;"></div>
+            <div class="wf-line tiny full"></div>
+            <div class="wf-line tiny short"></div>
+          </div>
+        </div>
+        <div class="annotation"><span class="ann-arrow">↑</span><span class="ann-text">Fetch API → NASA APOD API → parse JSON → inject into DOM</span></div>
+      </div>
+
+      <!-- FOOTER -->
+      <div class="wf-footer">
+        <div class="wf-logo-box"><span class="wf-logo-text">NepCosmos</span></div>
+        <div style="font-family:'Special Elite',monospace;font-size:0.6rem;color:rgba(255,255,255,0.3);">Pokhara University · PRJ 181 · © 2025</div>
+      </div>
+    </div>
+
+    <!-- TECH TAGS -->
+    <div class="tech-tags">
+      <span class="tag html">HTML5</span>
+      <span class="tag css">CSS3 Animations</span>
+      <span class="tag js">JavaScript ES6</span>
+      <span class="tag api">NASA APOD API</span>
+      <span class="tag js">Fetch API</span>
+      <span class="tag json">JSON Parsing</span>
+      <span class="tag js">Three.js GLB</span>
+      <span class="tag css">Scroll Animation</span>
+    </div>
+
+    <!-- ELEMENTS LEGEND -->
+    <div class="elements-legend">
+      <div class="leg-item"><div class="leg-dot" style="background:#1a1a2e"></div> Fixed Navbar — logo + 4 nav links</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#0a0a2e"></div> Hero — 3D animated solar system (GLB file)</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#4fc3f7"></div> Date picker input → fetches past APOD</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#e0e0e0"></div> APOD image + title + description from API</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#ccc"></div> Shared footer on all pages</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════
+     PAGE 2 — PLANETS
+══════════════════════════════════════════════════ -->
+<div class="page-content" id="p2">
+  <div class="section-header">
+    <div class="page-num">02</div>
+    <div class="page-info">
+      <div class="page-file">planets.html + planets.json</div>
+      <div class="page-name">Planet Explorer</div>
+      <div class="page-desc">8 planet cards loaded from local JSON file — click to expand full details</div>
+    </div>
+  </div>
+
+  <div class="wf-wrap">
+    <div class="wf-page">
+      <div class="wf-nav">
+        <div class="wf-logo-box"><span class="wf-logo-text">NepCosmos</span></div>
+        <div class="wf-nav-links">
+          <div class="wf-nav-link">Home</div>
+          <div class="wf-nav-link active-link">Planets</div>
+          <div class="wf-nav-link">Gallery</div>
+          <div class="wf-nav-link">News</div>
+        </div>
+      </div>
+
+      <!-- PAGE TITLE -->
+      <div class="wf-section" style="padding-top:2rem;">
+        <div class="wf-section-label">PAGE HEADER</div>
+        <div class="wf-flex-end">
+          <div style="flex:1">
+            <div class="wf-line accent short" style="height:7px;margin-bottom:0.6rem;"></div>
+            <div class="wf-line" style="height:28px;width:50%;background:#e0e0e0;border-radius:4px;margin-bottom:0.5rem;"></div>
+            <div class="wf-line tiny med"></div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-family:'Special Elite',monospace;font-size:3rem;color:#e0e0e0;line-height:1;">8</div>
+            <div style="font-size:0.7rem;color:#aaa;font-family:'Special Elite',monospace;">PLANETS</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FILTER BAR -->
+      <div class="wf-section">
+        <div class="wf-section-label">FILTER BUTTONS — jQuery</div>
+        <div class="wf-flex">
+          <div class="wf-btn filled">All Planets</div>
+          <div class="wf-btn outline">🪨 Rocky</div>
+          <div class="wf-btn outline">🌀 Gas Giants</div>
+          <div class="wf-btn outline">❄️ Ice Giants</div>
+        </div>
+        <div class="annotation"><span class="ann-arrow">↑</span><span class="ann-text">Filter by planet type — JS filters the rendered cards</span></div>
+      </div>
+
+      <!-- PLANET GRID -->
+      <div class="wf-section">
+        <div class="wf-section-label">PLANET CARDS — loaded from planets.json</div>
+        <div class="wf-grid-4" style="margin-bottom:1rem;">
+          <!-- Planet cards -->
+          {%planets%}
+        </div>
+        <div class="annotation"><span class="ann-arrow">↑</span><span class="ann-text">fetch('planets.json') → parse JSON → render cards with JS DOM manipulation</span></div>
+      </div>
+
+      <!-- MODAL -->
+      <div class="wf-section" style="background:#f9f9f9;">
+        <div class="wf-section-label">DETAIL MODAL — on card click</div>
+        <div style="border:2px solid #ccc;border-radius:8px;padding:1.25rem;background:#fff;box-shadow:3px 3px 0 #ccc;">
+          <div class="wf-grid-2" style="gap:1.5rem;align-items:center;">
+            <div style="display:flex;align-items:center;gap:1rem;">
+              <div style="width:80px;height:80px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e8a84a,#c88b3a 55%,#1a1a00 100%);box-shadow:inset -5px -5px 12px rgba(0,0,0,0.4),0 0 20px #e8a84a44;flex-shrink:0;"></div>
+              <div>
+                <div class="wf-line" style="height:20px;width:80px;background:#e0e0e0;border-radius:4px;margin-bottom:0.5rem;"></div>
+                <div class="wf-line accent" style="height:8px;width:60px;margin-bottom:0.75rem;"></div>
+                <div class="wf-line tiny full"></div>
+                <div class="wf-line tiny med"></div>
+              </div>
+            </div>
+            <div>
+              <div class="wf-grid-3" style="gap:0.5rem;margin-bottom:0.75rem;">
+                <div class="wf-box" style="padding:0.5rem;"><div class="wf-line tiny short" style="margin:0 auto 0.3rem;"></div><div class="wf-line" style="height:14px;margin:0;"></div></div>
+                <div class="wf-box" style="padding:0.5rem;"><div class="wf-line tiny short" style="margin:0 auto 0.3rem;"></div><div class="wf-line" style="height:14px;margin:0;"></div></div>
+                <div class="wf-box" style="padding:0.5rem;"><div class="wf-line tiny short" style="margin:0 auto 0.3rem;"></div><div class="wf-line" style="height:14px;margin:0;"></div></div>
+              </div>
+              <div class="wf-box blue" style="padding:0.75rem;border-radius:6px;">
+                <div style="width:100%"><div class="wf-line accent short tiny" style="margin-bottom:0.4rem;"></div><div class="wf-line tiny full"></div><div class="wf-line tiny med"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="annotation"><span class="ann-arrow">↑</span><span class="ann-text">Modal popup on click — shows full stats + fun fact from JSON data</span></div>
+      </div>
+
+      <div class="wf-footer">
+        <div class="wf-logo-box"><span class="wf-logo-text">NepCosmos</span></div>
+        <div style="font-family:'Special Elite',monospace;font-size:0.6rem;color:rgba(255,255,255,0.3);">Pokhara University · PRJ 181 · © 2025</div>
+      </div>
+    </div>
+
+    <div class="tech-tags">
+      <span class="tag html">HTML5</span>
+      <span class="tag css">CSS Keyframes</span>
+      <span class="tag js">JavaScript DOM</span>
+      <span class="tag json">planets.json</span>
+      <span class="tag js">Fetch API</span>
+      <span class="tag jquery">jQuery Filter</span>
+      <span class="tag css">CSS Grid</span>
+    </div>
+
+    <div class="elements-legend">
+      <div class="leg-item"><div class="leg-dot" style="background:#1a1a2e"></div> Filter buttons — Rocky / Gas Giant / Ice Giant / All</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#c88b3a"></div> 8 planet cards — CSS animated floating balls</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#e8f6ff"></div> Click card → modal popup with full planet data</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#e4d191"></div> Saturn card has CSS animated ring</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#fce4ec"></div> Fun fact highlight box per planet</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════
+     PAGE 3 — GALLERY
+══════════════════════════════════════════════════ -->
+<div class="page-content" id="p3">
+  <div class="section-header">
+    <div class="page-num">03</div>
+    <div class="page-info">
+      <div class="page-file">gallery.html</div>
+      <div class="page-name">Space Gallery</div>
+      <div class="page-desc">Real NASA Mars + Earth photos — filterable grid with lightbox and favorites</div>
+    </div>
+  </div>
+
+  <div class="wf-wrap">
+    <div class="wf-page">
+      <div class="wf-nav">
+        <div class="wf-logo-box"><span class="wf-logo-text">NepCosmos</span></div>
+        <div class="wf-nav-links">
+          <div class="wf-nav-link">Home</div>
+          <div class="wf-nav-link">Planets</div>
+          <div class="wf-nav-link active-link">Gallery</div>
+          <div class="wf-nav-link">News</div>
+        </div>
+      </div>
+
+      <!-- STATS ROW -->
+      <div class="wf-section" style="padding:1rem 1.5rem;">
+        <div class="wf-section-label">STATS BAR</div>
+        <div style="display:flex;border:1.5px solid #e0e0e0;border-radius:6px;overflow:hidden;">
+          <div style="flex:1;padding:0.75rem;text-align:center;border-right:1px dashed #ddd;"><div style="font-family:'Special Elite',monospace;font-size:1.4rem;color:#4fc3f7;">12</div><div style="font-size:0.7rem;color:#aaa;font-family:'Special Elite',monospace;">MARS PHOTOS</div></div>
+          <div style="flex:1;padding:0.75rem;text-align:center;border-right:1px dashed #ddd;"><div style="font-family:'Special Elite',monospace;font-size:1.4rem;color:#4fc3f7;">6</div><div style="font-size:0.7rem;color:#aaa;font-family:'Special Elite',monospace;">EARTH IMAGES</div></div>
+          <div style="flex:1;padding:0.75rem;text-align:center;"><div style="font-family:'Special Elite',monospace;font-size:1.4rem;color:#4fc3f7;">0</div><div style="font-size:0.7rem;color:#aaa;font-family:'Special Elite',monospace;">FAVORITES</div></div>
+        </div>
+      </div>
+
+      <!-- FILTER TABS -->
+      <div class="wf-section">
+        <div class="wf-section-label">FILTER TABS — jQuery</div>
+        <div class="wf-flex">
+          <div class="wf-btn filled">🌌 All</div>
+          <div class="wf-btn outline">🔴 Mars Rover</div>
+          <div class="wf-btn outline">🌍 Earth (EPIC)</div>
+          <div class="wf-btn outline">❤️ Favorites</div>
+        </div>
+      </div>
+
+      <!-- GALLERY GRID -->
+      <div class="wf-section">
+        <div class="wf-section-label">CSS IMAGE GALLERY — NASA API</div>
+        <div class="wf-grid-3" style="gap:2px;margin-bottom:0.5rem;">
+          <div class="wf-box wf-img" style="height:100px;background:#0a0a20;border:none;position:relative;">
+            <div style="position:absolute;bottom:0.5rem;left:0.5rem;"><div style="background:rgba(193,68,14,0.8);color:#ff8c5a;font-family:'Special Elite',monospace;font-size:0.45rem;padding:2px 6px;border-radius:50px;letter-spacing:0.1em;">🔴 MARS</div></div>
+            <div style="position:absolute;top:0.4rem;right:0.4rem;display:flex;gap:3px;"><div style="width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,0.6);border:1px solid rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:0.6rem;">🤍</div><div style="width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,0.6);border:1px solid rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:0.6rem;">⤢</div></div>
+          </div>
+          <div class="wf-box wf-img" style="height:100px;background:#071420;border:none;position:relative;">
+            <div style="position:absolute;bottom:0.5rem;left:0.5rem;"><div style="background:rgba(75,156,211,0.8);color:#7de8e8;font-family:'Special Elite',monospace;font-size:0.45rem;padding:2px 6px;border-radius:50px;letter-spacing:0.1em;">🌍 EARTH</div></div>
+          </div>
+          <div class="wf-box wf-img" style="height:100px;background:#0a0a20;border:none;"></div>
+          <div class="wf-box wf-img" style="height:100px;background:#0d0a08;border:none;"></div>
+          <div class="wf-box wf-img" style="height:100px;background:#071420;border:none;"></div>
+          <div class="wf-box wf-img" style="height:100px;background:#0a0a20;border:none;"></div>
+        </div>
+        <div class="annotation"><span class="ann-arrow">↑</span><span class="ann-text">Fetch API → NASA Mars Rover & EPIC APIs → jQuery filter tabs → CSS gallery grid</span></div>
+      </div>
+
+      <!-- LIGHTBOX -->
+      <div class="wf-section" style="background:#f9f9f9;">
+        <div class="wf-section-label">LIGHTBOX OVERLAY — on image click</div>
+        <div style="background:#0a0a18;border-radius:8px;padding:1.25rem;display:flex;flex-direction:column;align-items:center;gap:0.75rem;">
+          <div style="display:flex;align-items:center;gap:1rem;width:100%;">
+            <div style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.4);font-size:1.2rem;">‹</div>
+            <div class="wf-box" style="flex:1;height:140px;background:#071428;border:1px dashed #333;border-radius:6px;"><span class="wf-label dark">[ Full-Size NASA Image ]</span></div>
+            <div style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.4);font-size:1.2rem;">›</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;width:100%;padding:0 3rem;">
+            <div><div class="wf-line" style="height:10px;width:120px;background:rgba(255,255,255,0.15);margin-bottom:0.4rem;border-radius:4px;"></div><div class="wf-line" style="height:8px;width:80px;background:rgba(255,255,255,0.08);border-radius:4px;"></div></div>
+            <div style="color:rgba(255,255,255,0.3);font-size:1.2rem;">✕</div>
+          </div>
+        </div>
+        <div class="annotation"><span class="ann-arrow">↑</span><span class="ann-text">jQuery lightbox — prev/next arrows, ESC to close, ❤️ saves to localStorage</span></div>
+      </div>
+
+      <div class="wf-footer">
+        <div class="wf-logo-box"><span class="wf-logo-text">NepCosmos</span></div>
+        <div style="font-family:'Special Elite',monospace;font-size:0.6rem;color:rgba(255,255,255,0.3);">Images © NASA · © 2025</div>
+      </div>
+    </div>
+
+    <div class="tech-tags">
+      <span class="tag html">HTML5</span>
+      <span class="tag css">CSS Grid Gallery</span>
+      <span class="tag js">Fetch API</span>
+      <span class="tag api">NASA Mars API</span>
+      <span class="tag api">NASA EPIC API</span>
+      <span class="tag jquery">jQuery Lightbox</span>
+      <span class="tag jquery">jQuery Filter</span>
+      <span class="tag js">localStorage</span>
+    </div>
+
+    <div class="elements-legend">
+      <div class="leg-item"><div class="leg-dot" style="background:#c1440e"></div> Mars Rover photos — real photos from Curiosity rover</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#4b9cd3"></div> Earth EPIC photos — Earth from deep space</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#ff6b6b"></div> ❤️ Save to Favorites — stored in localStorage</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#ccc"></div> Click image → jQuery lightbox with navigation</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#e8e8e8"></div> Loading skeleton cards while API fetches</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════
+     PAGE 4 — NEWS & CONTACT
+══════════════════════════════════════════════════ -->
+<div class="page-content" id="p4">
+  <div class="section-header">
+    <div class="page-num">04</div>
+    <div class="page-info">
+      <div class="page-file">news.html</div>
+      <div class="page-name">Space News & Contact</div>
+      <div class="page-desc">Live news feed from Spaceflight News API + fully validated contact form</div>
+    </div>
+  </div>
+
+  <div class="wf-wrap">
+    <div class="wf-page">
+      <div class="wf-nav">
+        <div class="wf-logo-box"><span class="wf-logo-text">NepCosmos</span></div>
+        <div class="wf-nav-links">
+          <div class="wf-nav-link">Home</div>
+          <div class="wf-nav-link">Planets</div>
+          <div class="wf-nav-link">Gallery</div>
+          <div class="wf-nav-link active-link">News</div>
+        </div>
+      </div>
+
+      <!-- SEARCH -->
+      <div class="wf-section" style="padding-top:2rem;">
+        <div class="wf-section-label">SEARCH BAR — jQuery filter</div>
+        <div class="wf-flex">
+          <div class="wf-input" style="flex:1;"><span class="wf-input-label">Search space news...</span></div>
+          <div style="font-family:'Special Elite',monospace;font-size:0.7rem;color:#aaa;">Showing <span style="color:#4fc3f7;">9</span> articles</div>
+        </div>
+        <div class="annotation"><span class="ann-arrow">↑</span><span class="ann-text">jQuery real-time filter — searches title + summary as user types</span></div>
+      </div>
+
+      <!-- NEWS GRID -->
+      <div class="wf-section">
+        <div class="wf-section-label">NEWS CARDS — Spaceflight News API</div>
+        <div class="wf-grid-3">
+          <div class="wf-box" style="flex-direction:column;align-items:stretch;padding:0;overflow:hidden;">
+            <div style="height:70px;background:#0a0a20;"></div>
+            <div style="padding:0.75rem;">
+              <div class="wf-line accent" style="height:7px;width:50%;margin-bottom:0.5rem;"></div>
+              <div class="wf-line" style="height:12px;margin-bottom:0.4rem;"></div>
+              <div class="wf-line" style="height:12px;width:80%;margin-bottom:0.75rem;"></div>
+              <div class="wf-line tiny full"></div>
+              <div class="wf-line tiny full"></div>
+              <div class="wf-line tiny med"></div>
+              <div style="display:flex;justify-content:space-between;margin-top:0.75rem;align-items:center;">
+                <div class="wf-line tiny" style="width:60px;"></div>
+                <div style="font-family:'Special Elite',monospace;font-size:0.6rem;color:#4fc3f7;">Read more →</div>
+              </div>
+            </div>
+          </div>
+          <div class="wf-box" style="flex-direction:column;align-items:stretch;padding:0;overflow:hidden;">
+            <div style="height:70px;background:#071428;"></div>
+            <div style="padding:0.75rem;">
+              <div class="wf-line accent" style="height:7px;width:40%;margin-bottom:0.5rem;"></div>
+              <div class="wf-line" style="height:12px;margin-bottom:0.4rem;"></div>
+              <div class="wf-line" style="height:12px;width:70%;margin-bottom:0.75rem;"></div>
+              <div class="wf-line tiny full"></div>
+              <div class="wf-line tiny med"></div>
+              <div class="wf-line tiny full"></div>
+              <div style="display:flex;justify-content:space-between;margin-top:0.75rem;align-items:center;">
+                <div class="wf-line tiny" style="width:60px;"></div>
+                <div style="font-family:'Special Elite',monospace;font-size:0.6rem;color:#4fc3f7;">Read more →</div>
+              </div>
+            </div>
+          </div>
+          <div class="wf-box" style="flex-direction:column;align-items:stretch;padding:0;overflow:hidden;">
+            <div style="height:70px;background:#0a0a20;"></div>
+            <div style="padding:0.75rem;">
+              <div class="wf-line accent" style="height:7px;width:55%;margin-bottom:0.5rem;"></div>
+              <div class="wf-line" style="height:12px;margin-bottom:0.4rem;"></div>
+              <div class="wf-line" style="height:12px;width:90%;margin-bottom:0.75rem;"></div>
+              <div class="wf-line tiny full"></div>
+              <div class="wf-line tiny full"></div>
+              <div class="wf-line tiny short"></div>
+              <div style="display:flex;justify-content:space-between;margin-top:0.75rem;align-items:center;">
+                <div class="wf-line tiny" style="width:60px;"></div>
+                <div style="font-family:'Special Elite',monospace;font-size:0.6rem;color:#4fc3f7;">Read more →</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="text-align:center;margin-top:1.25rem;">
+          <div class="wf-btn outline" style="display:inline-flex;">Load More Articles</div>
+        </div>
+        <div class="annotation"><span class="ann-arrow">↑</span><span class="ann-text">Fetch API → Spaceflight News API (no key needed) → 9 cards → load more button</span></div>
+      </div>
+
+      <!-- DIVIDER -->
+      <div style="display:flex;align-items:center;gap:1rem;padding:1rem 1.5rem;">
+        <div style="flex:1;height:1px;background:#e0e0e0;"></div>
+        <div style="font-family:'Special Elite',monospace;font-size:0.65rem;color:#aaa;letter-spacing:0.2em;">GET IN TOUCH</div>
+        <div style="flex:1;height:1px;background:#e0e0e0;"></div>
+      </div>
+
+      <!-- CONTACT FORM -->
+      <div class="wf-section" style="padding-top:2rem;">
+        <div class="wf-section-label">CONTACT FORM — JS Validation</div>
+        <div class="wf-grid-2" style="gap:2rem;align-items:start;">
+          <div>
+            <div class="wf-line" style="height:28px;width:60%;background:#e0e0e0;border-radius:4px;margin-bottom:0.75rem;"></div>
+            <div class="wf-line tiny full"></div>
+            <div class="wf-line tiny med"></div>
+            <div class="wf-line tiny full" style="margin-bottom:1.5rem;"></div>
+            <div style="display:flex;flex-direction:column;gap:0.75rem;">
+              <div class="wf-flex"><div style="width:36px;height:36px;border-radius:6px;background:#e8f6ff;border:1px solid #b3e5fc;display:flex;align-items:center;justify-content:center;font-size:0.9rem;flex-shrink:0;">🎓</div><div><div class="wf-line tiny" style="width:60px;margin-bottom:0.3rem;"></div><div class="wf-line" style="height:10px;width:140px;"></div></div></div>
+              <div class="wf-flex"><div style="width:36px;height:36px;border-radius:6px;background:#e8f6ff;border:1px solid #b3e5fc;display:flex;align-items:center;justify-content:center;font-size:0.9rem;flex-shrink:0;">📚</div><div><div class="wf-line tiny" style="width:50px;margin-bottom:0.3rem;"></div><div class="wf-line" style="height:10px;width:120px;"></div></div></div>
+              <div class="wf-flex"><div style="width:36px;height:36px;border-radius:6px;background:#e8f6ff;border:1px solid #b3e5fc;display:flex;align-items:center;justify-content:center;font-size:0.9rem;flex-shrink:0;">🇳🇵</div><div><div class="wf-line tiny" style="width:55px;margin-bottom:0.3rem;"></div><div class="wf-line" style="height:10px;width:80px;"></div></div></div>
+            </div>
+          </div>
+          <div style="border:1.5px solid #e0e0e0;border-radius:8px;padding:1.25rem;background:#f9f9f9;">
+            <div class="wf-grid-2" style="gap:0.75rem;margin-bottom:0.75rem;">
+              <div>
+                <div class="wf-line tiny" style="width:60px;margin-bottom:0.4rem;"></div>
+                <div class="wf-input"><span class="wf-input-label">Full Name</span></div>
+                <div style="font-size:0.65rem;color:#e74c3c;font-style:italic;margin-top:0.2rem;display:none;" id="err1">⚠ Min 3 characters</div>
+              </div>
+              <div>
+                <div class="wf-line tiny" style="width:50px;margin-bottom:0.4rem;"></div>
+                <div class="wf-input"><span class="wf-input-label">Email *</span></div>
+              </div>
+            </div>
+            <div class="wf-grid-2" style="gap:0.75rem;margin-bottom:0.75rem;">
+              <div>
+                <div class="wf-line tiny" style="width:55px;margin-bottom:0.4rem;"></div>
+                <div class="wf-input"><span class="wf-input-label">Subject *</span></div>
+              </div>
+              <div>
+                <div class="wf-line tiny" style="width:65px;margin-bottom:0.4rem;"></div>
+                <div class="wf-select">
+                  <span class="wf-input-label">Select category</span>
+                  <span style="color:#ccc;font-size:0.7rem;">▾</span>
+                </div>
+              </div>
+            </div>
+            <div style="margin-bottom:0.75rem;">
+              <div class="wf-line tiny" style="width:80px;margin-bottom:0.4rem;"></div>
+              <div class="wf-input" style="color-scheme:dark;"><span class="wf-input-label">Date picker (jQuery)</span></div>
+            </div>
+            <div style="margin-bottom:0.75rem;">
+              <div class="wf-line tiny" style="width:60px;margin-bottom:0.4rem;"></div>
+              <div class="wf-textarea" style="border-radius:4px;"></div>
+            </div>
+            <div class="wf-flex" style="margin-bottom:1rem;gap:0.5rem;">
+              <div style="width:16px;height:16px;border:1.5px solid #ccc;border-radius:3px;flex-shrink:0;"></div>
+              <span style="font-size:0.8rem;color:#aaa;">Subscribe to space news updates</span>
+            </div>
+            <div class="wf-btn blue-btn" style="width:100%;justify-content:center;">Send Message →</div>
+          </div>
+        </div>
+        <div class="annotation"><span class="ann-arrow">↑</span><span class="ann-text">6 fields: text, email, text, select, date (jQuery), textarea + checkbox — all validated with JS regex</span></div>
+      </div>
+
+      <div class="wf-footer">
+        <div class="wf-logo-box"><span class="wf-logo-text">NepCosmos</span></div>
+        <div style="font-family:'Special Elite',monospace;font-size:0.6rem;color:rgba(255,255,255,0.3);">Powered by Spaceflight News API · © 2025</div>
+      </div>
+    </div>
+
+    <div class="tech-tags">
+      <span class="tag html">HTML5 Form Elements</span>
+      <span class="tag js">JS Validation</span>
+      <span class="tag js">Fetch API</span>
+      <span class="tag api">Spaceflight News API</span>
+      <span class="tag jquery">jQuery Search Filter</span>
+      <span class="tag jquery">jQuery Date Picker</span>
+      <span class="tag css">CSS Animations</span>
+    </div>
+
+    <div class="elements-legend">
+      <div class="leg-item"><div class="leg-dot" style="background:#4fc3f7"></div> Search bar — jQuery filters news in real time</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#0a0a20"></div> News cards — live from Spaceflight News API (no key needed)</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#e8f6ff"></div> Contact form — 6 fields with full JS validation</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#fce4ec"></div> Error messages appear per field on invalid input</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#e8f5e9"></div> Success animation on valid submit</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════
+     SUMMARY TABLE
+══════════════════════════════════════════════════ -->
+<div style="max-width:1100px;margin:0 auto;padding:4rem 3rem 6rem;border-top:3px dashed #ccc;margin-top:2rem;">
+  <div style="font-family:'Special Elite',monospace;font-size:1.5rem;color:#1a1a2e;margin-bottom:0.5rem;">Project Summary</div>
+  <div style="font-size:1rem;color:#888;font-style:italic;margin-bottom:2rem;">All 4 pages at a glance</div>
+
+  <table class="summary-table">
+    <thead>
+      <tr>
+        <th>Page</th>
+        <th>File</th>
+        <th>API Used</th>
+        <th>Key JS Feature</th>
+        <th>Syllabus ✓</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Home</strong></td>
+        <td>index.html</td>
+        <td>NASA APOD API</td>
+        <td>Three.js GLB + Fetch + DOM</td>
+        <td>AJAX, JSON, DOM</td>
+      </tr>
+      <tr>
+        <td><strong>Planets</strong></td>
+        <td>planets.html</td>
+        <td>planets.json (local)</td>
+        <td>Fetch JSON → render cards → modal</td>
+        <td>JSON, DOM, jQuery filter</td>
+      </tr>
+      <tr>
+        <td><strong>Gallery</strong></td>
+        <td>gallery.html</td>
+        <td>NASA Mars + EPIC API</td>
+        <td>jQuery lightbox + localStorage</td>
+        <td>CSS gallery, jQuery, AJAX</td>
+      </tr>
+      <tr>
+        <td><strong>News & Contact</strong></td>
+        <td>news.html</td>
+        <td>Spaceflight News API</td>
+        <td>JS form validation + jQuery search</td>
+        <td>Form validation, jQuery datepicker</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div style="margin-top:2rem;padding:1.5rem;background:rgba(255,255,255,0.6);border:2px dashed #ccc;border-radius:8px;">
+    <div style="font-family:'Special Elite',monospace;font-size:1rem;color:#1a1a2e;margin-bottom:1rem;">Technology Stack</div>
+    <div class="tech-tags" style="margin-top:0;">
+      <span class="tag html">HTML5</span>
+      <span class="tag css">CSS3</span>
+      <span class="tag js">JavaScript ES6</span>
+      <span class="tag jquery">jQuery 3.7</span>
+      <span class="tag js">Three.js r128</span>
+      <span class="tag api">NASA APIs</span>
+      <span class="tag json">JSON</span>
+      <span class="tag js">Fetch API</span>
+      <span class="tag js">localStorage</span>
+    </div>
+  </div>
+</div>
+
+<script>
+function showPage(id, tab) {
+  document.querySelectorAll('.page-content').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.page-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  tab.classList.add('active');
+  document.querySelector('.page-tabs').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// Render planet mini-cards in page 2
+const planets = [
+  {name:'Mercury',color:'#b5b5b5',glow:'#d0d0d0',size:32},
+  {name:'Venus',color:'#e8cda0',glow:'#f5d87a',size:44},
+  {name:'Earth',color:'#4b9cd3',glow:'#2ecc71',size:46},
+  {name:'Mars',color:'#c1440e',glow:'#e05a1a',size:38},
+  {name:'Jupiter',color:'#c88b3a',glow:'#e8a84a',size:62},
+  {name:'Saturn',color:'#e4d191',glow:'#f0e070',size:58,ring:true},
+  {name:'Uranus',color:'#7de8e8',glow:'#5dcfcf',size:50},
+  {name:'Neptune',color:'#3f54ba',glow:'#5577ff',size:48},
+];
+
+const grid = document.querySelector('#p2 .wf-grid-4');
+if(grid) {
+  grid.innerHTML = '';
+  planets.forEach(p => {
+    const card = document.createElement('div');
+    card.style.cssText = `background:#fafafa;border:1.5px solid #e0e0e0;border-radius:8px;padding:0.75rem;text-align:center;`;
+    const ringHTML = p.ring ? `<div style="position:absolute;border-radius:50%;border:2px solid rgba(228,209,145,0.5);left:50%;top:50%;transform:translate(-50%,-50%) rotateX(70deg);width:${p.size*1.6}px;height:${p.size*0.38}px;z-index:1;pointer-events:none;"></div>` : '';
+    card.innerHTML = `
+      <div style="position:relative;display:flex;align-items:center;justify-content:center;height:70px;margin-bottom:0.5rem;">
+        <div style="width:${p.size}px;height:${p.size}px;border-radius:50%;background:radial-gradient(circle at 35% 30%,${p.glow},${p.color} 55%,#0005 100%);box-shadow:inset -4px -4px 10px rgba(0,0,0,0.4),0 0 12px ${p.glow}44;position:relative;z-index:2;"></div>
+        ${ringHTML}
+      </div>
+      <div style="font-family:'Special Elite',monospace;font-size:0.65rem;letter-spacing:0.1em;color:#555;">${p.name.toUpperCase()}</div>`;
+    grid.appendChild(card);
+  });
+}
+</script>
+</body>
+</html>
